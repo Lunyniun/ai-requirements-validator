@@ -92,9 +92,18 @@ class SegmentationResult(BaseModel):
     warnings: list[str] = Field(default_factory=list)
 
 
+class Occurrence(BaseModel):
+    """Одно место в документе, относящееся к нарушению (для противоречий, терминологии, полноты)."""
+
+    requirement_id: Optional[str] = None
+    quote: str
+    location: str
+
+
 class Violation(BaseModel):
     """Нарушение критерия качества. Обязано ссылаться на конкретное место документа."""
 
+    id: Optional[str] = Field(None, description="Номер нарушения набора: S-01, S-02…")
     requirement_id: Optional[str] = Field(
         None, description="report_id требования; None — нарушение уровня набора"
     )
@@ -106,6 +115,12 @@ class Violation(BaseModel):
     explanation: str
     fix_suggestion: str
     source: Source
+    see_also: Optional[str] = Field(
+        None, description="Ссылка на нарушение набора (S-xx), которое уже учитывает этот дефект — не считать дважды"
+    )
+    related_requirement_ids: list[str] = Field(default_factory=list, description="Все требования, затронутые нарушением")
+    occurrences: list[Occurrence] = Field(default_factory=list, description="Все цитаты-вхождения (для набора)")
+    aspect: Optional[str] = Field(None, description="Аспект чек-листа полноты")
 
 
 class RunInfo(BaseModel):

@@ -29,10 +29,10 @@
   {"req_id": "NFR-06", "criterion": "непроверяемость", "severity": "critical", "quote": "Интерфейс приложения должен быть интуитивно понятным, современным и удобным.", "description": "Нет метрик юзабилити (SUS, доля успешного выполнения задач и т.п.)."},
 
   {"req_id": null, "criterion": "неполнота", "severity": "critical", "location": "раздел 2.2", "quote": "Срок хранения данных о переводах — TBD.", "description": "Срок хранения данных не определён (TBD), на него опирается FR-15."},
-  {"req_id": null, "criterion": "несогласованность терминологии", "severity": "major", "location": "FR-04, FR-09, FR-14, NFR-05", "quote": null, "description": "Один объект назван по-разному: Клиент / Пользователь / Абонент / плательщик; Получатель / бенефициар."},
-  {"req_id": null, "criterion": "неполнота", "severity": "major", "location": "раздел 4", "quote": null, "description": "Нет требований к журналированию и аудиту операций."},
-  {"req_id": null, "criterion": "неполнота", "severity": "major", "location": "раздел 4.2", "quote": null, "description": "Нет требований к резервному копированию и восстановлению (RPO/RTO)."},
-  {"req_id": null, "criterion": "неполнота", "severity": "major", "location": "раздел 4.4", "quote": null, "description": "Не указаны языки интерфейса (казахский, русский) и требования к доступности."},
-  {"req_id": null, "criterion": "неполнота", "severity": "major", "location": "раздел 4.3", "quote": null, "description": "Нет требований к соответствию законодательству о персональных данных и к хранению ПДн."},
-  {"req_id": null, "criterion": "неполнота", "severity": "major", "location": "FR-06", "quote": null, "description": "Не описано поведение, если Получатель с указанным номером не найден или не является Клиентом банка."}
+  {"req_id": null, "criterion": "несогласованность терминологии", "severity": "major", "location": "FR-04, FR-09, FR-14, NFR-05", "quote": null, "match": ["клиент", "пользовател", "абонент", "плательщик", "бенефициар", "получател"], "description": "Один объект назван по-разному: Клиент / Пользователь / Абонент / плательщик; Получатель / бенефициар."},
+  {"req_id": null, "criterion": "неполнота", "severity": "major", "location": "раздел 4", "quote": null, "match": ["аудит", "журнал"], "description": "Нет требований к журналированию и аудиту операций."},
+  {"req_id": null, "criterion": "неполнота", "severity": "major", "location": "раздел 4.2", "quote": null, "match": ["резерв", "восстановлен", "rpo"], "description": "Нет требований к резервному копированию и восстановлению (RPO/RTO)."},
+  {"req_id": null, "criterion": "неполнота", "severity": "major", "location": "раздел 4.4", "quote": null, "match": ["язык", "локализ"], "description": "Не указаны языки интерфейса (казахский, русский) и требования к доступности."},
+  {"req_id": null, "criterion": "неполнота", "severity": "major", "location": "раздел 4.3", "quote": null, "match": ["персональн", "законодат"], "description": "Нет требований к соответствию законодательству о персональных данных и к хранению ПДн."},
+  {"req_id": null, "criterion": "неполнота", "severity": "major", "location": "FR-06", "quote": null, "match": ["ошибоч", "альтернатив", "не найден", "исключительн"], "description": "Не описано поведение, если Получатель с указанным номером не найден или не является Клиентом банка."}
 ]

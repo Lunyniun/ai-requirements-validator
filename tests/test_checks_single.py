@@ -204,8 +204,14 @@ def test_live_combined_targets():
     llm = get_client(settings)
     _, _, scores = run(FIX / "sample_requirements.pdf", ["combined"], llm)
     s = scores["combined"]
-    got, total = s.recall(per_requirement=True)
-    assert got / total >= 0.9, [e["req_id"] + " " + e["criterion"] for e in s.missed]
+    missed = [f"{e['req_id']} {e['criterion']}" for e in s.missed]
+    got, total = s.recall("req")
+    assert got / total >= 0.9, missed
+    got, total = s.recall("set")
+    assert got >= 6, missed  # набор ≥ 6/7
+    got, total = s.recall("all")
+    assert got >= 33, missed  # всего ≥ 33/35
     assert len(s.clean_fp) <= 1, [(v.requirement_id, v.criterion, v.quote) for v in s.clean_fp]
+    assert all(v.id and v.id.startswith("S-") for v in s.found if v.requirement_id is None)
     for v in s.found:
         assert v.source in {"rule", "llm", "rule+llm"} and v.quote
