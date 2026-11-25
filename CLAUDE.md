@@ -42,6 +42,18 @@ loader.load_document        файл -> Document (текст + страницы)
 `quote_verify.py`, `checks_single.py`, `checks_set.py`, `report.py`, `llm/` (`base.py`, `openai_compat.py`, `gemini.py`),
 `prompts/` (тексты промптов), `templates/` (шаблоны отчёта). Тестовые ТЗ — `tests/fixtures/`.
 
+## LLM-слой (`validator/llm/`)
+- `get_client(settings, use_cache=True)` → `LLMClient`; единственный метод — `generate_json(system, user, schema: type[BaseModel]) -> dict`.
+- Общая логика в `base.py`: валидация pydantic, до 3 попыток с экспоненциальной паузой при 429/5xx/сети и при
+  невалидном JSON/схеме (модели сообщается, что не так), дисковый кэш `cache/` по sha256(provider+model+system+user+schema),
+  счётчики `client.stats` (calls, cache_hits, retries, токены, models_seen) — для паспорта отчёта.
+- 402 → `LLMPaymentError` (не повторяется), 401/403 → `LLMAuthError`.
+- Подклассы (`openai_compat.py`, `gemini.py`) реализуют только `_request()`.
+- Проверка связи: `python -m validator.llm.selftest` (в обход кэша; `--cache` — с кэшем).
+- **Паспорт отчёта (реализовать в шаге отчёта):** указывать и запрошенную модель (`settings.model`, напр. `deepseek-chat`),
+  и фактическую из `client.stats.models_seen` (API DeepSeek на `deepseek-chat` отвечает `deepseek-flash`).
+  Если всё взято из кэша и `models_seen` пуст — писать «из кэша»; также выводить calls/cache_hits/токены.
+
 ## Правила
 - **LLM отвечает только строгим JSON** по заданной схеме; ответ валидируется pydantic-моделями (`models.py`). Невалидный ответ — повтор/ошибка, не «как-нибудь распарсить».
 - **temperature = 0** во всех вызовах LLM.
