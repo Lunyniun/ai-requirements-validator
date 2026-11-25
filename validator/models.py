@@ -3,7 +3,6 @@
 from __future__ import annotations
 
 import bisect
-from datetime import datetime
 from typing import Literal, Optional
 
 from pydantic import BaseModel, Field
@@ -121,22 +120,3 @@ class Violation(BaseModel):
     related_requirement_ids: list[str] = Field(default_factory=list, description="Все требования, затронутые нарушением")
     occurrences: list[Occurrence] = Field(default_factory=list, description="Все цитаты-вхождения (для набора)")
     aspect: Optional[str] = Field(None, description="Аспект чек-листа полноты")
-
-
-class RunInfo(BaseModel):
-    """Паспорт запуска."""
-
-    document_name: str
-    run_at: datetime
-    model: str
-    provider: str
-    agent_version: str = Field(..., description="git commit/tag агента")
-
-
-class Report(BaseModel):
-    """Всё, что нужно шаблону отчёта."""
-
-    run: RunInfo
-    requirements: list[Requirement] = Field(default_factory=list)
-    violations: list[Violation] = Field(default_factory=list)
-    conclusion: str = ""

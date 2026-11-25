@@ -4,7 +4,7 @@
 AI-агент статической проверки качества документа требований (ТЗ) до начала разработки.
 Агент **не обучается** — использует готовую LLM по API (DeepSeek через OpenAI-совместимый API или Gemini).
 
-Запуск — одна команда: `python -m validator <путь_к_ТЗ> <путь_к_отчёту>`
+Запуск — одна команда: `python -m validator <путь_к_ТЗ> <путь_к_отчёту> [--provider] [--model] [--no-cache] [--html]`
 
 ### Вход
 Документ требований: основной формат **PDF**, также DOCX, MD, TXT.
@@ -43,8 +43,11 @@ loader.load_document        файл -> Document (текст + страницы)
   -> quote_verify           код проверяет, что каждая цитата реально есть в документе (rapidfuzz)
   -> report.write           отчёт собирает код через jinja2 (templates/)
 ```
+Оркестрация — `pipeline.run(path, llm, provider=, model=, progress=)` → `AnalysisResult`; `cli.main` печатает
+прогресс по этапам [1/6]…[6/6] в stderr. Коды выхода: 1 — файл/формат, 2 — конфигурация, 4 — 402 (пополнить баланс),
+5 — 401/403, 6 — прочая ошибка LLM.
 Модули: `validator/` — `cli.py`, `config.py`, `models.py`, `loader.py`, `segmenter.py`, `rules.py`,
-`quote_verify.py`, `checks_single.py`, `checks_set.py`, `report.py`, `llm/` (`base.py`, `openai_compat.py`, `gemini.py`),
+`quote_verify.py`, `checks_single.py`, `checks_set.py`, `pipeline.py`, `report.py`, `llm/` (`base.py`, `openai_compat.py`, `gemini.py`),
 `prompts/` (тексты промптов), `templates/` (шаблоны отчёта). Тестовые ТЗ — `tests/fixtures/`.
 
 ## LLM-слой (`validator/llm/`)
@@ -55,7 +58,7 @@ loader.load_document        файл -> Document (текст + страницы)
 - 402 → `LLMPaymentError` (не повторяется), 401/403 → `LLMAuthError`.
 - Подклассы (`openai_compat.py`, `gemini.py`) реализуют только `_request()`.
 - Проверка связи: `python -m validator.llm.selftest` (в обход кэша; `--cache` — с кэшем).
-- **Паспорт отчёта (реализовать в шаге отчёта):** указывать и запрошенную модель (`settings.model`, напр. `deepseek-chat`),
+- **Паспорт отчёта:** указывать и запрошенную модель (`settings.model`, напр. `deepseek-chat`),
   и фактическую из `client.stats.models_seen` (API DeepSeek на `deepseek-chat` отвечает `deepseek-flash`).
   Если всё взято из кэша и `models_seen` пуст — писать «из кэша»; также выводить calls/cache_hits/токены.
 
@@ -110,11 +113,29 @@ loader.load_document        файл -> Document (текст + страницы)
 - Терминология: LLM строит карту понятий → сверка с глоссарием (термины глоссария извлекаются кодом, если LLM не указала).
 - Полнота: `data/completeness_checklist.yaml` (15 аспектов) → covered/partial/missing. Missing — location по правилу
   пропусков (раздел из `sections` с цитатой заголовка или «Документ целиком» + список разделов). Severity:
-  `severity_missing` аспекта (critical для безопасности, ПДн, ошибочных потоков), частично — major.
+  отсутствует — `severity_missing` аспекта (major; critical для безопасности, ПДн, ошибочных потоков), частично — minor.
+  Обязательное поле ответа `missing_items` (конкретные отсутствующие элементы): пусто у partial/missing → находка
+  отбрасывается (аспект считается covered, запись в лог). «Частично», все цитаты которого лежат в требованиях с
+  дефектами шага 6, → `see_also="NFR-01, …"` (показывается в наборе как «см. NFR-01», в сводке не считается).
 - Нумерация нарушений набора S-01…; нарушения шага 6, уже учтённые набором (противоречия, терминология),
   получают `see_also="S-xx"` и «См. … S-xx» в объяснении — в итоговом счёте нарушений их не считать.
 - Eval: эталонные дефекты набора без цитаты сопоставляются по ключевым словам `match` в expected_defects.json.
   Текущее (combined, PDF): по требованиям 28/28, набор 7/7, всего 35/35, 0 ложных на чистых.
+  Eval считает пойманным и дефект с see_also (он виден в отчёте), но в «Находок» и «лишние» такие записи не входят.
+
+## Отчёт (`report.py`, `templates/report.md.j2`, `report.html.j2`, `report.css`)
+- `report.write(result, output, html=False)`: Markdown + всегда `<output>.json` (сырые данные) + при `--html` —
+  `<output>.html` (тот же Markdown через `markdown`, простой CSS, печать в PDF).
+- Якоря: требование `req-<id>` (`report.anchor`), нарушение набора `s-xx`; `link_refs()` превращает S-xx/ID в ссылки.
+- Перед отчётом `pipeline`: `collapse_overlaps` (тот же req+критерий, цитата внутри другой → одно нарушение),
+  `verify_final` (цитата каждого нарушения есть в документе), `link_set_duplicates` (нарушение требования,
+  совпадающее с S-xx битой ссылки/TBD, → see_also).
+- Статус требования: ❌ есть critical, ⚠️ только major/minor, ✅ нет; учитываются и пары/терминология набора.
+- Счёт нарушений — только уникальные: без записей с `see_also` (и требования, и набора).
+- **Вердикт (`report.verdict`):** есть противоречия ИЛИ доля требований с critical > 20% → «Не готово к разработке»;
+  есть critical, но меньше → «Готово с обязательными доработками»; нет critical → «Готово».
+- Топ-10 исправлений: группировка по месту (требование или S-xx), сортировка: critical → число затронутых
+  требований → порядок в документе; действие — рекомендация самого серьёзного нарушения (LLM приоритетнее правила).
 
 ## Тестовые фикстуры (`tests/fixtures/`)
 - `sample_requirements.md` — **источник истины**: ТЗ на P2P-переводы, 26 требований (FR-01…FR-19, NFR-01…NFR-07) с заложенными дефектами.

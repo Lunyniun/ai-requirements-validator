@@ -1,5 +1,5 @@
 """Точки входа:
-    python -m validator <путь_к_ТЗ> <путь_к_отчёту>     — полная проверка
+    python -m validator <путь_к_ТЗ> <путь_к_отчёту> [--provider] [--model] [--no-cache] [--html]
     python -m validator segment <файл> [--no-llm]        — отладка: таблица разбиения
 """
 
@@ -11,7 +11,7 @@ from pathlib import Path
 from typing import Optional, Sequence
 
 from . import __version__
-from .config import ConfigError, load_settings
+from .config import PROVIDERS, ConfigError, load_settings
 
 
 def build_parser() -> argparse.ArgumentParser:
@@ -19,10 +19,15 @@ def build_parser() -> argparse.ArgumentParser:
         prog="python -m validator",
         description="Статическая проверка качества документа требований "
         "(ISO/IEC/IEEE 29148:2018 п.5.2.5–5.2.6, IEEE 830-1998 п.4.3).",
-        epilog="Отладка разбиения: python -m validator segment <файл> [--no-llm]",
+        epilog="Рядом с отчётом всегда сохраняется <отчёт>.json с сырыми данными. "
+        "Отладка разбиения: python -m validator segment <файл> [--no-llm]",
     )
     parser.add_argument("input", type=Path, help="Путь к ТЗ (PDF, DOCX, MD, TXT)")
-    parser.add_argument("output", type=Path, help="Путь к файлу отчёта")
+    parser.add_argument("output", type=Path, help="Путь к файлу отчёта (Markdown), например output/report.md")
+    parser.add_argument("--provider", choices=PROVIDERS, help="LLM-провайдер (по умолчанию — из .env)")
+    parser.add_argument("--model", help="Модель LLM (по умолчанию — из .env)")
+    parser.add_argument("--no-cache", action="store_true", help="не брать ответы LLM из кэша")
+    parser.add_argument("--html", action="store_true", help="дополнительно сохранить HTML-версию отчёта рядом")
     parser.add_argument("--version", action="version", version=f"%(prog)s {__version__}")
     return parser
 
@@ -38,25 +43,54 @@ def main(argv: Optional[Sequence[str]] = None) -> int:
     if not args.input.is_file():
         print(f"Ошибка: файл не найден: {args.input}", file=sys.stderr)
         return 1
+    if args.input.suffix.lower() not in {".pdf", ".docx", ".md", ".markdown", ".txt"}:
+        print(f"Ошибка: неподдерживаемый формат «{args.input.suffix}». Поддерживаются PDF, DOCX, MD, TXT.",
+              file=sys.stderr)
+        return 1
 
     try:
-        settings = load_settings()
+        settings = load_settings(provider=args.provider, model=args.model)
     except ConfigError as exc:
         print(f"Ошибка конфигурации: {exc}", file=sys.stderr)
         return 2
 
-    # TODO: пайплайн
-    #   doc = loader.load_document(args.input)
-    #   seg = segmenter.segment(doc, llm)
-    #   violations = rules.check(...) + checks_single.check(...) + checks_set.check(...)
-    #   violations = quote_verify.filter_verified(violations, doc)
-    #   report.write(...)
-    print(
-        f"Каркас: провайдер={settings.provider}, модель={settings.model}. "
-        "Пайплайн ещё не реализован.",
-        file=sys.stderr,
-    )
-    return 3
+    from . import report
+    from .llm import LLMAuthError, LLMError, LLMPaymentError, get_client
+    from .pipeline import run
+
+    def progress(msg: str) -> None:
+        print(msg, file=sys.stderr, flush=True)
+
+    progress(f"Валидатор ТЗ {__version__}: {args.input.name} → {args.output} "
+             f"(провайдер {settings.provider}, модель {settings.model}{', без кэша' if args.no_cache else ''})")
+    llm = get_client(settings, use_cache=not args.no_cache)
+    try:
+        result = run(args.input, llm, provider=settings.provider, model=settings.model, progress=progress)
+    except LLMPaymentError as exc:
+        print(f"Ошибка: у провайдера LLM закончился баланс (402). Пополните баланс "
+              f"{'DeepSeek' if 'deepseek' in settings.openai_compat_base_url else 'провайдера'} и повторите. "
+              f"Подробности: {exc}", file=sys.stderr)
+        return 4
+    except LLMAuthError as exc:
+        print(f"Ошибка: ключ LLM отклонён (401/403) — проверьте ключ в .env. Подробности: {exc}", file=sys.stderr)
+        return 5
+    except LLMError as exc:
+        print(f"Ошибка LLM: {exc}", file=sys.stderr)
+        return 6
+    except ValueError as exc:  # не удалось прочитать документ
+        print(f"Ошибка чтения документа: {exc}", file=sys.stderr)
+        return 1
+
+    progress("Сборка отчёта…")
+    written = report.write(result, args.output, html=args.html)
+    ctx = report.build_context(result)
+    s, v = ctx["summary"], ctx["verdict"]
+    progress(f"Готово за {result.duration_s:.1f} с. Требований: {s.total}; уникальных нарушений: {len(s.unique)} "
+             f"(критичных {s.by_severity['critical']}). Вердикт: {v.title}.")
+    for path in (written.markdown, written.html, written.json):
+        if path:
+            progress(f"  {path}")
+    return 0
 
 
 def segment_command(argv: Sequence[str]) -> int:

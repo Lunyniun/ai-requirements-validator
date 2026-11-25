@@ -9,7 +9,8 @@ Ranked, Modifiable, Traceable).
 3. Дубликаты/пересечения: тот же LLM-проход + сходство текста.
 4. Терминология: LLM строит карту «понятие → варианты названий с местами», сверка с глоссарием.
    Одна запись на понятие; нарушения шага 6 по терминологии получают see_also.
-5. Полнота: чек-лист data/completeness_checklist.yaml, по каждому аспекту covered/partial/missing.
+5. Полнота: чек-лист data/completeness_checklist.yaml, по каждому аспекту covered/partial/missing;
+   без конкретных missing_items находка отбрасывается; «частично» на дефектных требованиях → see_also.
 6. Нумерация нарушений набора: S-01, S-02…
 """
 
@@ -82,6 +83,7 @@ class SetCheckResult:
     single_violations: list[Violation]  # нарушения шага 6 с проставленными see_also
     stats: SetCheckStats
     aspects: dict[str, str] = field(default_factory=dict)  # id аспекта -> covered/partial/missing
+    aspect_results: list["AspectResult"] = field(default_factory=list)
 
 
 # ---------------------------------------------------------------- общие помощники
@@ -609,6 +611,7 @@ class _Aspect(BaseModel):
     id: str
     status: str
     quotes: list[str] = Field(default_factory=list)
+    missing_items: list[str]  # обязательно: конкретные отсутствующие элементы; пусто у partial/missing → отброс
     comment: str = ""
 
 
@@ -643,8 +646,20 @@ def _document_text_for_llm(doc: Document, seg: SegmentationResult) -> str:
     return f"Структура документа:\n{outline}\n\nТребования:\n{reqs}"[: DOC_TEXT_MAX_CHARS * 2]
 
 
-def check_completeness(doc: Document, seg: SegmentationResult, llm: LLMClient,
-                       stats: SetCheckStats) -> tuple[list[Violation], dict[str, str]]:
+@dataclass
+class AspectResult:
+    id: str
+    name: str
+    status: str  # covered | partial | missing
+    missing_items: list[str] = field(default_factory=list)
+    violation: Optional[Violation] = None
+
+
+def check_completeness(doc: Document, seg: SegmentationResult, llm: LLMClient, stats: SetCheckStats,
+                       single: Optional[list[Violation]] = None) -> tuple[list[Violation], list[AspectResult]]:
+    """Полнота по чек-листу. Находка отбрасывается, если LLM не назвала конкретных отсутствующих
+    элементов (missing_items). «Частично», опирающееся только на требования с дефектами шага 6, —
+    ссылка see_also на эти требования (не отдельное нарушение в сводке)."""
     aspects = load_checklist()
     ids = [a["id"] for a in aspects]
     system = (PROMPTS_DIR / "set_completeness.md").read_text(encoding="utf-8")
@@ -658,7 +673,7 @@ def check_completeness(doc: Document, seg: SegmentationResult, llm: LLMClient,
         missing = [i for i in ids if i not in got]
         return f"нет аспектов: {', '.join(missing)}. Верни все аспекты чек-листа." if missing else None
 
-    def process(data: dict[str, Any]) -> tuple[list[tuple[str, str, list[tuple[str, int]], str]], list[str]]:
+    def process(data: dict[str, Any]) -> tuple[list[tuple[str, str, list[tuple[str, int]], list[str]]], list[str]]:
         items, bad = [], []
         for a in data.get("aspects", []):
             if a["id"].strip() not in ids:
@@ -670,7 +685,8 @@ def check_completeness(doc: Document, seg: SegmentationResult, llm: LLMClient,
                     quotes.append(found)
                 else:
                     bad.append(q)
-            items.append((a["id"].strip(), _norm_status(a["status"]), quotes, _clean(a.get("comment") or "")))
+            missing_items = [_clean(x) for x in a.get("missing_items", []) if _clean(x or "")]
+            items.append((a["id"].strip(), _norm_status(a["status"]), quotes, missing_items))
         return items, bad
 
     results = _ask(llm, stats, system, user, _CompletenessResponse, process, key=lambda x: x[0],
@@ -679,37 +695,53 @@ def check_completeness(doc: Document, seg: SegmentationResult, llm: LLMClient,
     for item in results:
         by_id.setdefault(item[0], item)
 
+    defective = {v.requirement_id for v in (single or []) if v.requirement_id}
     checked = "; ".join(s.label for s in seg.sections if s.level <= 2) or "—"
     out: list[Violation] = []
-    statuses: dict[str, str] = {}
+    res: list[AspectResult] = []
     for a in aspects:
-        _, status, quotes, comment = by_id.get(a["id"], (a["id"], "missing", [], ""))
-        statuses[a["id"]] = status
+        _, status, quotes, missing_items = by_id.get(a["id"], (a["id"], "missing", [], []))
+        ar = AspectResult(a["id"], a["name"], status, missing_items)
+        res.append(ar)
         if status == "covered":
             continue
+        if not missing_items:
+            stats.note(f"Полнота: аспект «{a['name']}» ({status}) без конкретных отсутствующих элементов — "
+                       "находка отброшена")
+            ar.status = "covered"
+            continue
+        lacking = "; ".join(missing_items)
         sec = expected_section(seg, a.get("sections", []))
         if status == "partial" and quotes:
             q, off = quotes[0]
-            location, rid = _place(doc, seg, off)
+            location, _ = _place(doc, seg, off)
             occs = [Occurrence(requirement_id=_place(doc, seg, o)[1], quote=qq, location=_place(doc, seg, o)[0])
                     for qq, o in quotes]
-            expl = f"Аспект «{a['name']}» описан частично: {comment or 'нет конкретных проверяемых требований.'}"
-            out.append(_set_violation(
-                "неполнота", q, location, expl, a["fix"], severity="major", aspect=a["name"],
-                related=[o.requirement_id for o in occs if o.requirement_id], occurrences=occs,
-            ))
+            related = list(dict.fromkeys(o.requirement_id for o in occs if o.requirement_id))
+            v = _set_violation(
+                "неполнота", q, location, f"Аспект «{a['name']}» описан частично. Не хватает: {lacking}.",
+                a["fix"], severity="minor", aspect=a["name"], related=related, occurrences=occs,
+            )
+            # аспект держится только на требованиях, у которых уже есть дефекты шага 6
+            if related and len(related) == len(occs) and all(r in defective for r in related):
+                v.see_also = ", ".join(related)
+                v.explanation += f" Причина — дефекты требований {v.see_also} (см. проверку требований)."
+            out.append(v)
+            ar.violation = v
             continue
-        severity = a.get("severity_missing", "major") if status == "missing" else "major"
+        severity = a.get("severity_missing", "major") if status == "missing" else "minor"
         what = "не описан" if status == "missing" else "описан частично"
-        expl = f"Аспект «{a['name']}» {what}: {comment or 'в документе нет требований по этому аспекту.'}"
+        expl = f"Аспект «{a['name']}» {what}. Не хватает: {lacking}."
         if sec is not None:
             location, quote = _section_location(sec), sec.heading
             expl += f" Ожидается в разделе «{sec.label}»."
         else:
             location, quote = "Документ целиком", ""
             expl += f" Проверены разделы: {checked}."
-        out.append(_set_violation("неполнота", quote, location, expl, a["fix"], severity=severity, aspect=a["name"]))
-    return out, statuses
+        v = _set_violation("неполнота", quote, location, expl, a["fix"], severity=severity, aspect=a["name"])
+        out.append(v)
+        ar.violation = v
+    return out, res
 
 
 # ---------------------------------------------------------------- публичный API
@@ -722,6 +754,7 @@ def check(doc: Document, seg: SegmentationResult, llm: Optional[LLMClient],
     stats = SetCheckStats()
     violations: list[Violation] = deterministic(doc, seg)
     aspects: dict[str, str] = {}
+    aspect_results: list[AspectResult] = []
 
     pairs = find_pairs(doc, seg, llm, single, stats)
     pair_vs = [(pf, pair_violation(pf, seg)) for pf in pairs]
@@ -734,7 +767,8 @@ def check(doc: Document, seg: SegmentationResult, llm: Optional[LLMClient],
             if v is not None:
                 concept_vs.append(v)
         violations += concept_vs
-        comp_vs, aspects = check_completeness(doc, seg, llm, stats)
+        comp_vs, aspect_results = check_completeness(doc, seg, llm, stats, single)
+        aspects = {a.id: a.status for a in aspect_results}
         violations += comp_vs
 
     for i, v in enumerate(violations, start=1):
@@ -752,7 +786,8 @@ def check(doc: Document, seg: SegmentationResult, llm: Optional[LLMClient],
                 if v.requirement_id in sv.related_requirement_ids:
                     _link(v, sv)
                     break
-    return SetCheckResult(violations=violations, single_violations=single, stats=stats, aspects=aspects)
+    return SetCheckResult(violations=violations, single_violations=single, stats=stats, aspects=aspects,
+                          aspect_results=aspect_results)
 
 
 def _link(v: Violation, sv: Violation) -> None:

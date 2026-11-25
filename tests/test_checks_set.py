@@ -46,7 +46,8 @@ def _default(kind: str) -> dict:
         return {"contradictions": [], "duplicates": []}
     if kind == "terms":
         return {"concepts": []}
-    return {"aspects": [{"id": i, "status": "covered", "quotes": [], "comment": ""} for i in ASPECT_IDS]}
+    return {"aspects": [{"id": i, "status": "covered", "quotes": [], "missing_items": [], "comment": ""}
+                        for i in ASPECT_IDS]}
 
 
 @pytest.fixture(scope="module")
@@ -213,7 +214,8 @@ def test_terminology_uses_glossary_even_if_llm_omits_it(pdf):
 
 
 def _aspects(**status):
-    return {"aspects": [{"id": i, "status": status.get(i, "covered"), "quotes": [], "comment": "нет данных"}
+    return {"aspects": [{"id": i, "status": status.get(i, "covered"), "quotes": [],
+                         "missing_items": ["конкретный элемент"] if status.get(i) else [], "comment": ""}
                         for i in ASPECT_IDS]}
 
 
@@ -222,7 +224,7 @@ def test_completeness_locations_and_severity(pdf):
     resp = _aspects(audit="missing", security="missing", backup_recovery="missing")
     resp["aspects"][ASPECT_IDS.index("availability")] = {
         "id": "availability", "status": "partial", "quotes": ["Система должна быть надёжной и доступной 24/7"],
-        "comment": "нет процента доступности"}
+        "missing_items": ["процент доступности"], "comment": ""}
     llm = RouterLLM(completeness=[resp])
     res = checks_set.check(doc, seg, llm, [])
     comp = {v.aspect: v for v in res.violations if v.aspect}
@@ -232,7 +234,8 @@ def test_completeness_locations_and_severity(pdf):
     assert comp["Безопасность и аутентификация"].severity == "critical"
     assert comp["Резервирование и восстановление (RPO/RTO)"].location.startswith("раздел «4.2 Надёжность»")
     avail = comp["Доступность и надёжность"]
-    assert avail.severity == "major" and avail.location.startswith("NFR-03")
+    assert avail.severity == "minor" and avail.location.startswith("NFR-03")
+    assert "процент доступности" in avail.explanation and avail.see_also is None
     assert res.aspects["audit"] == "missing" and res.aspects["performance"] == "covered"
 
 
@@ -252,3 +255,30 @@ def test_completeness_whole_document_when_no_section():
     res = checks_set.check(doc, seg, llm, [])
     v = next(v for v in res.violations if v.aspect and "Мониторинг" in v.aspect)
     assert v.location == "Документ целиком" and v.quote == "" and "Проверены разделы" in v.explanation
+
+
+def test_completeness_dropped_without_missing_items(pdf):
+    doc, seg = pdf
+    resp = _aspects(monitoring="missing", constraints="partial")
+    for a in resp["aspects"]:
+        if a["id"] == "constraints":
+            a["missing_items"] = []
+    res = checks_set.check(doc, seg, RouterLLM(completeness=[resp]), [])
+    names = {v.aspect for v in res.violations if v.aspect}
+    assert any("Мониторинг" in n for n in names) and not any("Ограничения" in n for n in names)
+    assert res.aspects["constraints"] == "covered"
+    assert any("отброшена" in m for m in res.stats.log)
+
+
+def test_partial_on_defective_requirements_links_see_also(pdf):
+    doc, seg = pdf
+    resp = _aspects()
+    resp["aspects"][ASPECT_IDS.index("availability")] = {
+        "id": "availability", "status": "partial", "quotes": ["Система должна быть надёжной и доступной 24/7"],
+        "missing_items": ["процент доступности"], "comment": ""}
+    single = [Violation(requirement_id="NFR-03", criterion="непроверяемость", standard_ref="x", severity="critical",
+                        quote="надёжной и доступной 24/7", location="NFR-03", explanation="e", fix_suggestion="f",
+                        source="llm")]
+    res = checks_set.check(doc, seg, RouterLLM(completeness=[resp]), single)
+    v = next(v for v in res.violations if v.aspect == "Доступность и надёжность")
+    assert v.see_also == "NFR-03" and v.id and v.id.startswith("S-")

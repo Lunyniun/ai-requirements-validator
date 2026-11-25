@@ -13,6 +13,7 @@ PROVIDERS = ("openai_compat", "gemini")
 DEFAULT_PROVIDER = "openai_compat"
 DEFAULT_MODEL = "deepseek-chat"
 DEFAULT_BASE_URL = "https://api.deepseek.com"
+DEFAULT_MODELS = {"openai_compat": DEFAULT_MODEL, "gemini": "gemini-2.5-flash"}
 
 
 class ConfigError(Exception):
@@ -41,11 +42,14 @@ def _env(name: str, default: Optional[str] = None) -> Optional[str]:
     return value.strip()
 
 
-def load_settings() -> Settings:
-    """Читает .env (не перезаписывая уже заданные переменные окружения) и валидирует настройки."""
+def load_settings(provider: Optional[str] = None, model: Optional[str] = None) -> Settings:
+    """Читает .env (не перезаписывая уже заданные переменные окружения) и валидирует настройки.
+    provider/model — переопределение из командной строки; если провайдер сменён, а модель не указана,
+    берётся модель по умолчанию этого провайдера."""
     load_dotenv(override=False)
 
-    provider = _env("LLM_PROVIDER", DEFAULT_PROVIDER)
+    env_provider = _env("LLM_PROVIDER", DEFAULT_PROVIDER)
+    provider = provider or env_provider
     if provider not in PROVIDERS:
         raise ConfigError(
             f"Неизвестный LLM_PROVIDER='{provider}'. Допустимые значения: {', '.join(PROVIDERS)}."
@@ -53,7 +57,8 @@ def load_settings() -> Settings:
 
     settings = Settings(
         provider=provider,
-        model=_env("LLM_MODEL", DEFAULT_MODEL),
+        model=model or (_env("LLM_MODEL", DEFAULT_MODEL) if provider == env_provider
+                        else DEFAULT_MODELS[provider]),
         openai_compat_base_url=_env("OPENAI_COMPAT_BASE_URL", DEFAULT_BASE_URL),
         openai_compat_api_key=_env("OPENAI_COMPAT_API_KEY"),
         gemini_api_key=_env("GEMINI_API_KEY"),

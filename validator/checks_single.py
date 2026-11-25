@@ -19,7 +19,7 @@ import re
 from collections import Counter
 from dataclasses import dataclass, field
 from pathlib import Path
-from typing import Any, Optional
+from typing import Any, Callable, Optional
 
 from pydantic import BaseModel, Field
 
@@ -292,16 +292,20 @@ def _dedupe(violations: list[Violation]) -> list[Violation]:
 # ---------------------------------------------------------------- публичный API
 
 
-def check(doc: Document, seg: SegmentationResult, llm: LLMClient) -> SingleCheckResult:
-    """LLM-проверка всех требований документа (source='llm')."""
+def check(doc: Document, seg: SegmentationResult, llm: LLMClient,
+          on_batch: Optional[Callable[[int, int], None]] = None) -> SingleCheckResult:
+    """LLM-проверка всех требований документа (source='llm'). on_batch(i, n) — прогресс по пачкам."""
     system = (PROMPTS_DIR / "single.md").read_text(encoding="utf-8")
     context = build_context(doc, seg)
     stems = _stem_sets(seg.requirements)
     stats = SingleCheckStats(requirements=len(seg.requirements))
     per_req: dict[str, list[Violation]] = {}
 
-    for batch in make_batches(seg.requirements):
+    batches = make_batches(seg.requirements)
+    for batch in batches:
         stats.batches += 1
+        if on_batch:
+            on_batch(stats.batches, len(batches))
         user = build_user_prompt(context, batch, related_requirements(batch, seg.requirements, stems))
         validate = _missing_ids_validator(batch)
 

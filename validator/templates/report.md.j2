@@ -1,0 +1,217 @@
+{%- macro sev(s) %}{{ SEVERITY_ICON[s] }} {{ SEVERITY_RU[s] }}{% endmacro -%}
+{%- macro rlink(rid) %}[{{ rid }}](#{{ rid|anchor }}){% endmacro -%}
+# Отчёт о проверке требований: {{ doc.name }}
+
+> **Вердикт: {{ verdict.icon }} {{ verdict.title }}.**
+> Требований: {{ summary.total }}; с критичными дефектами: {{ summary.with_critical }}; уникальных нарушений: {{ summary.unique|length }} (критичных: {{ summary.by_severity.critical }}). Подробнее — [7. Заключение](#conclusion).
+
+**Содержание:** [1. Паспорт](#passport) · [2. Методика](#method) · [3. Разбиение](#breakdown) · [4. Требования](#requirements) · [5. Набор](#set) · [6. Сводка](#summary) · [7. Заключение](#conclusion)
+
+<a id="passport"></a>
+
+## 1. Паспорт запуска
+
+| Параметр | Значение |
+|---|---|
+{% for k, v in passport %}
+| {{ k }} | {{ v|cell }} |
+{% endfor %}
+
+<a id="method"></a>
+
+## 2. Методика
+
+**Стандарты и пункты:**
+- ISO/IEC/IEEE 29148:2018 **п.5.2.5** — характеристики отдельного требования: Necessary, Appropriate (без проектных решений), Unambiguous, Complete, Singular, Feasible, Verifiable, Correct, Conforming;
+- ISO/IEC/IEEE 29148:2018 **п.5.2.6** — характеристики набора требований: Complete, Consistent, Feasible, Comprehensible, Able to be validated; **п.9.6** — содержание SRS (основа чек-листа полноты);
+- IEEE Std 830-1998 **п.4.3** — характеристики хорошей SRS: 4.3.1 Correct, 4.3.2 Unambiguous, 4.3.3 Complete, 4.3.4 Consistent, 4.3.5 Ranked, 4.3.6 Verifiable, 4.3.7 Modifiable, 4.3.8 Traceable.
+
+**Как проверялось:**
+1. Документ разобран на требования ({{ {"regex": "по идентификаторам в документе", "llm": "с помощью LLM — в документе нет идентификаторов, присвоены R-001…", "modal": "по формулировкам «должен/может»"}[seg.method] }}); каждому требованию сопоставлены раздел{% if doc.has_pages %} и страница{% endif %}.
+2. **Детерминированные правила** (словари размытых и непроверяемых формулировок, TBD, «и/или», проектные решения, ссылки на несуществующие разделы) — источник «правило».
+3. **LLM** (temperature = 0, ответ — строгий JSON по схеме) проверяет каждое требование пачками с контекстом документа, затем набор целиком: противоречия и дубликаты в группах требований одной темы, карта терминов против глоссария, полнота по чек-листу из 15 аспектов.
+4. **Проверка цитат кодом:** каждая цитата LLM ищется в тексте документа (нечёткое сравнение ≥ 92%); нарушение без подтверждённой цитаты в отчёт не попадает. Нумерация, подсчёты, сводка и вердикт формируются кодом, а не LLM.
+5. Дефект, найденный и по требованию, и на уровне набора, считается **один раз**: запись требования ссылается на запись набора (S-xx), «частичная» полнота, опирающаяся только на уже найденные дефекты требований, ссылается на эти требования.
+
+**Критичность:**
+
+| Уровень | Что означает | Критерии по умолчанию |
+|---|---|---|
+| {{ sev("critical") }} | Требование нельзя реализовать или проверить однозначно | непроверяемость, противоречие, неполнота, неосуществимость; отсутствие аспектов безопасности, ПДн, ошибочных сценариев |
+| {{ sev("major") }} | Высокий риск разного понимания или лишних ограничений | неоднозначность, неатомарность, проектное решение, нетрассируемость, терминология набора; отсутствие прочих аспектов |
+| {{ sev("minor") }} | Качество оформления, частичное покрытие аспекта | терминология в требовании, ненужность, дублирование, ранжирование, «частично покрыт» |
+
+**Статус требования:** {{ STATUS_ICON.ok }} {{ STATUS_RU.ok }} · {{ STATUS_ICON.warn }} {{ STATUS_RU.warn }} · {{ STATUS_ICON.fail }} {{ STATUS_RU.fail }} (учитываются и нарушения набора, затрагивающие требование).
+
+<a id="breakdown"></a>
+
+## 3. Таблица разбиения
+
+{% if not has_doc_ids %}
+В документе нет идентификаторов требований — присвоены собственные ID (R-001…), формулировка приведена цитатой.
+
+{% endif %}
+| ID в отчёте | ID в документе | Раздел / стр. | {{ "Краткая формулировка" if has_doc_ids else "Цитата (начало требования)" }} | Статус |
+|---|---|---|---|:-:|
+{% for v in views %}
+| {{ rlink(v.req.report_id) }} | {{ v.req.doc_id }} | {{ (v.req.section or "—")|cell }}{% if v.req.page %}, стр. {{ v.req.page }}{% endif %} | «{{ v.req.text|short(15)|cell }}» | {{ STATUS_ICON[v.status] }} |
+{% endfor %}
+
+<a id="requirements"></a>
+
+## 4. Проверка каждого требования
+
+{% for v in views %}
+<a id="{{ v.anchor }}"></a>
+
+### {{ STATUS_ICON[v.status] }} {{ v.label }}
+
+*{{ (v.req.section or "Раздел не определён")|cell }}{% if v.req.page %}, стр. {{ v.req.page }}{% endif +%}*
+
+> {{ v.req.text|cell }}
+
+{% if not v.violations and not v.set_refs %}
+Замечаний нет.
+{% endif %}
+{% if v.violations %}
+| № | Критерий | Пункт стандарта | Критичность | Цитата | Место | Пояснение | Как исправить |
+|:-:|---|---|---|---|---|---|---|
+{% for x in v.violations %}
+| {{ loop.index }} | {{ x.criterion }}{% if x.see_also %} → {{ rlink(x.see_also) }}{% endif %} | {{ x.standard_ref|cell }} | {{ sev(x.severity) }} | «{{ x.quote|cell }}» | {{ x.location|cell }} | {{ link_refs(x.explanation|cell, known) }} | {{ link_refs(x.fix_suggestion|cell, known) }} |
+{% endfor %}
+
+{% endif %}
+{% if v.set_refs %}
+Связанные нарушения набора: {% for s in v.set_refs %}{{ rlink(s.id) }} — {{ s.criterion }} ({{ SEVERITY_RU[s.severity] }}){{ "; " if not loop.last else "." }}{% endfor %}
+
+{% endif %}
+{% endfor %}
+
+<a id="set"></a>
+
+## 5. Проверка набора целиком
+
+Нарушений уровня набора: {{ res.set_violations|length }}{% if res.set_violations|selectattr("see_also")|list %} (из них {{ res.set_violations|selectattr("see_also")|list|length }} со ссылкой на дефекты требований — в сводке отдельно не учитываются){% endif %}.
+
+{% for key, title, ref, items in set_groups %}
+### 5.{{ loop.index }}. {{ title }}
+
+*{{ ref }}*
+
+{% if key == "completeness" and aspects %}
+| Аспект чек-листа | Статус | Чего не хватает | Нарушение |
+|---|---|---|:-:|
+{% for a in aspects %}
+| {{ a.name|cell }} | {{ ASPECT_RU[a.status] }} | {{ (a.missing_items|join("; ") if a.status != "covered" else "—")|cell }} | {% if a.violation %}{{ rlink(a.violation.id) }}{% else %}—{% endif %} |
+{% endfor %}
+
+{% endif %}
+{% if not items %}
+Нарушений не найдено.
+
+{% endif %}
+{% for s in items %}
+<a id="{{ s.id|anchor }}"></a>
+
+#### {{ s.id }} · {{ s.criterion }}{% if s.aspect %}: {{ s.aspect }}{% endif %} · {{ sev(s.severity) }}
+
+{% if s.see_also %}
+> Не учитывается в сводке отдельно — см. {% for rid in s.see_also.split(", ") %}{{ rlink(rid) }}{{ ", " if not loop.last }}{% endfor %}.
+
+{% endif %}
+- **Пункт стандарта:** {{ s.standard_ref }}
+- **Место:** {{ s.location|cell }}
+- **Цитата:** {% if s.quote %}«{{ s.quote|cell }}»{% else %}— (подходящего раздела в документе нет){% endif %}
+
+- **Пояснение:** {{ link_refs(s.explanation|cell, known) }}
+- **Как исправить:** {{ link_refs(s.fix_suggestion|cell, known) }}
+{% if s.occurrences %}
+- **Вхождения:**
+{% for o in s.occurrences %}
+  - {% if o.requirement_id %}{{ rlink(o.requirement_id) }}: {% endif %}«{{ o.quote|cell }}» — {{ o.location|cell }}
+{% endfor %}
+{% endif %}
+
+{% endfor %}
+{% endfor %}
+
+<a id="summary"></a>
+
+## 6. Сводка
+
+| Показатель | Значение |
+|---|--:|
+| Всего требований | {{ summary.total }} |
+| {{ STATUS_ICON.ok }} Без замечаний | {{ summary.ok }} |
+| С нарушениями ({{ STATUS_ICON.warn }} + {{ STATUS_ICON.fail }}) | {{ summary.with_issues }} |
+| — из них {{ STATUS_ICON.fail }} с критичными дефектами | {{ summary.with_critical }} |
+| Уникальных нарушений (без двойного счёта) | **{{ summary.unique|length }}** |
+| — {{ sev("critical") }} | {{ summary.by_severity.critical }} |
+| — {{ sev("major") }} | {{ summary.by_severity.major }} |
+| — {{ sev("minor") }} | {{ summary.by_severity.minor }} |
+| Записей-ссылок (see_also), не учтённых повторно | {{ summary.linked }} |
+
+**По критериям (уникальные нарушения):**
+
+| Критерий | 🔴 | 🟠 | 🟡 | Всего |
+|---|:-:|:-:|:-:|:-:|
+{% for c, by, n in summary.by_criterion %}
+| {{ c }} | {{ by.critical or "" }} | {{ by.major or "" }} | {{ by.minor or "" }} | {{ n }} |
+{% endfor %}
+
+### Критичные дефекты
+
+**Непроверяемые требования ({{ summary.unverifiable|length }}):**
+{% for x in summary.unverifiable %}
+- {{ rlink(x.id) if x.id else rlink(x.requirement_id) }} — «{{ x.quote|cell }}»: {{ link_refs(x.explanation|cell, known) }}
+{% else %}
+- нет
+{% endfor %}
+
+**Противоречивые требования ({{ summary.contradictory|length }}):**
+{% for x in summary.contradictory %}
+- {{ rlink(x.id) if x.id else rlink(x.requirement_id) }}: {% for o in x.occurrences %}{{ rlink(o.requirement_id) }} «{{ o.quote|cell }}»{{ " ↔ " if not loop.last }}{% endfor %}{% if not x.occurrences %}«{{ x.quote|cell }}»{% endif +%}
+{% else %}
+- нет
+{% endfor %}
+
+**Неполные требования и пропуски ({{ summary.incomplete|length }}):**
+{% for x in summary.incomplete %}
+- {% if not x.id %}{{ rlink(x.requirement_id) }} — «{{ x.quote|cell }}»{% else %}{{ rlink(x.id) }}{% if x.aspect %} {{ x.aspect }}{% endif %} — {{ link_refs(x.location|cell, known) }}{% if x.quote %}, «{{ x.quote|cell }}»{% endif %}{% endif %}: {{ link_refs(x.explanation|cell, known)|short(40) }}
+{% else %}
+- нет
+{% endfor %}
+{% if summary.other_critical %}
+
+**Прочие критичные ({{ summary.other_critical|length }}):**
+{% for x in summary.other_critical %}
+- {{ rlink(x.id) if x.id else rlink(x.requirement_id) }} — {{ x.criterion }}: «{{ x.quote|cell }}»
+{% endfor %}
+{% endif %}
+
+<a id="conclusion"></a>
+
+## 7. Заключение
+
+### {{ verdict.icon }} {{ verdict.title }}
+
+{% for r in verdict.reasons %}
+- {{ r }}
+{% endfor %}
+- {{ verdict.testing }}
+
+*Правило вердикта: есть противоречия или доля требований с критичными дефектами больше 20% → «Не готово к разработке»; критичные дефекты есть, но меньше → «Готово с обязательными доработками»; критичных нет → «Готово».*
+
+### Что исправить в первую очередь
+
+{% if fixes %}
+| # | Критичность | Дефект | Где | Что сделать |
+|:-:|---|---|---|---|
+{% for f in fixes %}
+| {{ loop.index }} | {{ sev(f.severity) }} | {{ f.title|cell }} | {{ f.target }} | {{ f.action|cell }} |
+{% endfor %}
+
+*Порядок: сначала критичные, затем по числу затронутых требований.*
+{% else %}
+Исправлений не требуется.
+{% endif %}
