@@ -7,3 +7,5 @@ rapidfuzz>=3.9
 openai>=1.40
 google-genai>=1.0
 pytest>=8.0
+# генерация тестовых фикстур (scripts/build_fixtures.py)
+fpdf2>=2.7

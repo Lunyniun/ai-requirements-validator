@@ -54,6 +54,12 @@ loader.load_document        файл -> Document (текст + страницы)
   и фактическую из `client.stats.models_seen` (API DeepSeek на `deepseek-chat` отвечает `deepseek-flash`).
   Если всё взято из кэша и `models_seen` пуст — писать «из кэша»; также выводить calls/cache_hits/токены.
 
+## Тестовые фикстуры (`tests/fixtures/`)
+- `sample_requirements.md` — **источник истины**: ТЗ на P2P-переводы, 26 требований (FR-01…FR-19, NFR-01…NFR-07) с заложенными дефектами.
+- `expected_defects.json` — эталон дефектов: `req_id` (null — дефект набора), `criterion`, `severity`, `quote`, `description`, `related_req_ids` для противоречий. Чистые требования: FR-01, FR-03, FR-06, FR-08, NFR-02, NFR-07.
+- `sample_no_ids.md` и `sample_requirements.pdf` — **генерируются** `python scripts/build_fixtures.py`; руками не править, после правки MD перегенерировать.
+- `tests/test_fixtures.py` проверяет, что все цитаты эталона есть в MD, no-ids и тексте PDF.
+
 ## Правила
 - **LLM отвечает только строгим JSON** по заданной схеме; ответ валидируется pydantic-моделями (`models.py`). Невалидный ответ — повтор/ошибка, не «как-нибудь распарсить».
 - **temperature = 0** во всех вызовах LLM.
