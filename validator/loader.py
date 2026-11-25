@@ -6,6 +6,8 @@ PDF: текст постранично; удаляются колонтитул�
 распознаются по шрифту: крупнее основного текста или целиком жирная короткая строка без
 точки в конце → Document.heading_hints.
 DOCX: заголовки превращаются в markdown-заголовки (#), списки — в «- », таблицы — в строки «a | b».
+Таблицы PDF (с линиями сетки) извлекаются pdfplumber и тоже превращаются в строки «a | b» — построчное
+извлечение текста перемешивает ячейки соседних колонок.
 """
 
 from __future__ import annotations
@@ -112,9 +114,46 @@ class _PdfLine:
     n_chars: int
 
 
+def _cell_text(cell: Optional[str]) -> str:
+    text = re.sub(r"(?<=[A-Za-zА-Яа-яЁё])-\n(?=[a-zа-яё])", "", cell or "")  # перенос внутри ячейки
+    return re.sub(r"\s+", " ", text).replace("|", "/").strip()
+
+
+def _pdf_tables(page) -> list[tuple[tuple[float, float, float, float], list[str]]]:
+    """Таблицы страницы: (bbox, строки «a | b | c»). Таблицы из одной колонки или строки — не таблицы."""
+    out = []
+    try:
+        tables = page.find_tables()
+    except Exception:  # noqa: BLE001 — нестандартная разметка страницы не должна ронять загрузку
+        return out
+    for t in tables:
+        rows = [[_cell_text(c) for c in row] for row in t.extract()]
+        rows = [r for r in rows if any(r)]
+        if len(rows) < 2 or max(len(r) for r in rows) < 2:
+            continue
+        out.append((t.bbox, [" | ".join(r) for r in rows]))
+    return out
+
+
 def _pdf_page_lines(page) -> list[_PdfLine]:
+    tables = _pdf_tables(page)
+
+    def in_table(ln: dict) -> Optional[int]:
+        cy = (ln["top"] + ln["bottom"]) / 2
+        for i, ((x0, top, x1, bottom), _) in enumerate(tables):
+            if top <= cy <= bottom and ln["x0"] < x1 and ln["x1"] > x0:
+                return i
+        return None
+
     out: list[_PdfLine] = []
+    emitted: set[int] = set()
     for ln in page.extract_text_lines(return_chars=True, strip=True):
+        ti = in_table(ln) if tables else None
+        if ti is not None:
+            if ti not in emitted:  # таблица целиком — на месте её первой строки
+                emitted.add(ti)
+                out.extend(_PdfLine(row, 0.0, 0.0, 0) for row in tables[ti][1])
+            continue
         chars = [c for c in ln["chars"] if c["text"].strip()]
         if not chars:
             out.append(_PdfLine(ln["text"], 0.0, 0.0, 0))

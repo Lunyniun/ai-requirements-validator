@@ -18,6 +18,8 @@ from __future__ import annotations
 
 import logging
 import re
+import threading
+from concurrent.futures import ThreadPoolExecutor
 from dataclasses import dataclass, field
 from functools import lru_cache
 from pathlib import Path
@@ -43,6 +45,7 @@ from .llm.base import LLMClient
 from .models import NO_DOC_ID, Document, Occurrence, Requirement, Section, SegmentationResult, Violation
 from .quote_verify import locate
 from .rules import fold, requirement_location
+from .segmenter import ID_CORE
 
 log = logging.getLogger(__name__)
 
@@ -71,10 +74,18 @@ class SetCheckStats:
     quote_retries: int = 0
     dropped_quotes: int = 0
     log: list[str] = field(default_factory=list)
+    _lock: threading.Lock = field(default_factory=threading.Lock, repr=False, compare=False)
 
     def note(self, msg: str) -> None:
-        self.log.append(msg)
+        with self._lock:
+            self.log.append(msg)
         log.warning(msg)
+
+    def add(self, **counts: int) -> None:
+        """Потокобезопасное увеличение счётчиков (группы проверяются параллельно)."""
+        with self._lock:
+            for k, n in counts.items():
+                setattr(self, k, getattr(self, k) + n)
 
 
 @dataclass
@@ -177,23 +188,23 @@ def _ask(llm: LLMClient, stats: SetCheckStats, system: str, user: str, schema: t
          key: Callable[[Any], Any], validate=None, what: str = "") -> list[Any]:
     """Вызов LLM + проверка цитат: при ненайденных — один повтор с перечнем ошибок,
     результат = объединение проверенных находок обоих ответов; остальное отбрасывается."""
-    stats.llm_calls += 1
+    stats.add(llm_calls=1)
     items, bad = process(llm.generate_json(system, user, schema, validate=validate))
     if not bad:
         return items
-    stats.quote_retries += 1
+    stats.add(quote_retries=1)
     stats.note(f"{what}: цитаты не найдены в документе ({len(bad)} шт.) — повтор")
     feedback = (
         "\n\nВНИМАНИЕ. В предыдущей попытке эти цитаты НЕ найдены в тексте (указанных требований):\n"
         + "\n".join(f"- «{q}»" for q in bad)
         + "\nКопируй цитаты символ в символ из текста. Верни полный ответ заново."
     )
-    stats.llm_calls += 1
+    stats.add(llm_calls=1)
     items2, bad2 = process(llm.generate_json(system, user + feedback, schema, validate=validate))
     seen = {key(i) for i in items}
     items += [i for i in items2 if key(i) not in seen]
     for q in bad2:
-        stats.dropped_quotes += 1
+        stats.add(dropped_quotes=1)
         stats.note(f"{what}: цитата не найдена после повтора, отброшена: «{q}»")
     return items
 
@@ -202,7 +213,10 @@ def _ask(llm: LLMClient, stats: SetCheckStats, system: str, user: str, schema: t
 
 
 def check_ranking(doc: Document, seg: SegmentationResult) -> list[Violation]:
+    """IEEE 830 п.4.3.5: нет ни приоритета у требований (колонка/атрибут таблицы), ни схемы ранжирования в тексте."""
     if not seg.requirements or _PRIORITY_RE.search(fold(doc.text)):
+        return []
+    if any(_PRIORITY_RE.search(fold(k)) for r in seg.requirements for k in r.attributes):
         return []
     anchor = _requirements_anchor(seg)
     return [_set_violation(
@@ -371,7 +385,7 @@ def _partners_from_single(single: list[Violation], ids: set[str]) -> list[tuple[
     for v in single:
         if v.criterion != "противоречие" or not v.requirement_id:
             continue
-        mentioned = [m for m in re.findall(r"[A-ZА-ЯЁ]{1,6}[-_]\d{1,4}(?:\.\d+)*|R-\d{3}", v.explanation) if m in ids]
+        mentioned = [m for m in re.findall(rf"{ID_CORE}|R-\d{{3}}", v.explanation) if m in ids]
         out.append((v, [m for m in dict.fromkeys(mentioned) if m != v.requirement_id]))
     return out
 
@@ -393,7 +407,7 @@ def find_pairs(doc: Document, seg: SegmentationResult, llm: Optional[LLMClient],
     if llm is not None:
         system = (PROMPTS_DIR / "set_contradictions.md").read_text(encoding="utf-8")
         context = build_context(doc, seg)
-        for group in topic_groups(seg, edges):
+        def check_group(group: list[Requirement]) -> list[PairFinding]:
             gids = {r.report_id for r in group}
 
             def process(data: dict[str, Any], gids=gids) -> tuple[list[PairFinding], list[str]]:
@@ -416,7 +430,10 @@ def find_pairs(doc: Document, seg: SegmentationResult, llm: Optional[LLMClient],
             lines = "\n".join(f"[{r.report_id}] ({r.section or '—'}) {r.text}" for r in group)
             user = f"{context}\n\nГруппа требований одной темы ({len(group)}):\n{lines}"
             what = f"Набор/противоречия {group[0].report_id}…{group[-1].report_id}"
-            for pf in _ask(llm, stats, system, user, _GroupResponse, process, key=lambda x: x.key, what=what):
+            return _ask(llm, stats, system, user, _GroupResponse, process, key=lambda x: x.key, what=what)
+
+        for group_pairs in llm.map(check_group, topic_groups(seg, edges)):  # группы — параллельно
+            for pf in group_pairs:
                 found.setdefault(pf.key, pf)
 
     # противоречия шага 6, которых нет среди найденных пар
@@ -486,6 +503,24 @@ def _stem(term: str) -> str:
     return " ".join(w[:5] for w in re.findall(r"\w+", fold(term)))
 
 
+def _term_in_quote(term: str, quote: str) -> bool:
+    """Есть ли в цитате слово термина с учётом склонения: общий префикс ≥ 4 букв
+    («Заявка» — «Заявок», «Клиент» — «Клиенту»); короткие слова — целиком."""
+    words = re.findall(r"\w+", fold(term))
+    if not words:
+        return False
+    tw = words[0]
+    for qw in re.findall(r"\w+", fold(quote)):
+        n = 0
+        for a, b in zip(tw, qw):
+            if a != b:
+                break
+            n += 1
+        if n >= min(4, len(tw), len(qw)) and (n >= 4 or n == len(tw) == len(qw)):
+            return True
+    return False
+
+
 @dataclass
 class ConceptFinding:
     concept: str
@@ -500,8 +535,7 @@ def find_terminology(doc: Document, seg: SegmentationResult, llm: LLMClient, sta
     gloss_block = f"Глоссарий (раздел «{label}»):\n{gloss}" if gloss else "Глоссарий в документе отсутствует."
     merged: dict[str, ConceptFinding] = {}
 
-    for i in range(0, len(seg.requirements), TERMS_CHUNK):
-        chunk = seg.requirements[i : i + TERMS_CHUNK]
+    def check_chunk(chunk: list[Requirement]) -> list[ConceptFinding]:
 
         def process(data: dict[str, Any]) -> tuple[list[ConceptFinding], list[str]]:
             items, bad = [], []
@@ -513,7 +547,7 @@ def find_terminology(doc: Document, seg: SegmentationResult, llm: LLMClient, sta
                         rid = _rid(occ["req_id"])
                         req = idx.get(rid)
                         q = _verify(doc, req, occ["quote"]) if req else None
-                        if q is None or _stem(term).split()[0] not in _stem(q).split():
+                        if q is None or not _term_in_quote(term, q):
                             bad.append(occ["quote"])
                             continue
                         variants.setdefault(term, []).append((rid, q))
@@ -523,8 +557,12 @@ def find_terminology(doc: Document, seg: SegmentationResult, llm: LLMClient, sta
 
         lines = "\n".join(f"[{r.report_id}] {r.text}" for r in chunk)
         user = f"{gloss_block}\n\nТребования ({len(chunk)}):\n{lines}"
-        for cf in _ask(llm, stats, system, user, _TermResponse, process, key=lambda x: fold(x.concept),
-                       what="Терминология"):
+        return _ask(llm, stats, system, user, _TermResponse, process, key=lambda x: fold(x.concept),
+                    what="Терминология")
+
+    chunks = [seg.requirements[i : i + TERMS_CHUNK] for i in range(0, len(seg.requirements), TERMS_CHUNK)]
+    for found in llm.map(check_chunk, chunks):
+        for cf in found:
             key = fold(cf.concept)
             if key in merged:
                 for t, occs in cf.variants.items():
@@ -756,20 +794,27 @@ def check(doc: Document, seg: SegmentationResult, llm: Optional[LLMClient],
     aspects: dict[str, str] = {}
     aspect_results: list[AspectResult] = []
 
-    pairs = find_pairs(doc, seg, llm, single, stats)
+    # пары, терминология и полнота независимы — при наличии LLM идут одновременно
+    # (общий лимит одновременных запросов задаёт LLMClient)
+    with ThreadPoolExecutor(max_workers=3) as pool:
+        f_pairs = pool.submit(find_pairs, doc, seg, llm, single, stats)
+        f_terms = pool.submit(find_terminology, doc, seg, llm, stats) if llm is not None else None
+        f_comp = pool.submit(check_completeness, doc, seg, llm, stats, single) if llm is not None else None
+        pairs = f_pairs.result()
+        concepts = f_terms.result() if f_terms else []
+        comp_vs, aspect_results = f_comp.result() if f_comp else ([], [])
+
     pair_vs = [(pf, pair_violation(pf, seg)) for pf in pairs]
     violations += [v for _, v in pair_vs]
 
     concept_vs: list[Violation] = []
-    if llm is not None:
-        for cf in find_terminology(doc, seg, llm, stats):
-            v = terminology_violation(cf, doc, seg)
-            if v is not None:
-                concept_vs.append(v)
-        violations += concept_vs
-        comp_vs, aspect_results = check_completeness(doc, seg, llm, stats, single)
-        aspects = {a.id: a.status for a in aspect_results}
-        violations += comp_vs
+    for cf in concepts:
+        v = terminology_violation(cf, doc, seg)
+        if v is not None:
+            concept_vs.append(v)
+    violations += concept_vs
+    violations += comp_vs
+    aspects = {a.id: a.status for a in aspect_results}
 
     for i, v in enumerate(violations, start=1):
         v.id = f"S-{i:02d}"

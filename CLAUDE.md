@@ -52,9 +52,14 @@ loader.load_document        файл -> Document (текст + страницы)
 
 ## LLM-слой (`validator/llm/`)
 - `get_client(settings, use_cache=True)` → `LLMClient`; единственный метод — `generate_json(system, user, schema: type[BaseModel]) -> dict`.
-- Общая логика в `base.py`: валидация pydantic, до 3 попыток с экспоненциальной паузой при 429/5xx/сети и при
-  невалидном JSON/схеме (модели сообщается, что не так), дисковый кэш `cache/` по sha256(provider+model+system+user+schema),
+- Общая логика в `base.py`: валидация pydantic; раздельные бюджеты повторов — до 3 при невалидном JSON/схеме
+  (модели сообщается, что не так) и до 6 при 429/5xx/сети (экспоненциальная пауза ≤30 с + джиттер, `Retry-After`
+  учитывается); дисковый кэш `cache/` по sha256(provider+model+system+user+schema),
   счётчики `client.stats` (calls, cache_hits, retries, токены, models_seen) — для паспорта отчёта.
+- Параллельность: `llm.map(fn, items)` — пул потоков, порядок сохраняется; семафор ограничивает одновременные
+  запросы к API (`max_concurrency`, по умолчанию 4, env `LLM_MAX_CONCURRENCY`). Параллельно идут пачки шага 6,
+  куски LLM-сегментации, группы противоречий, куски терминологии; пары/терминология/полнота набора — одновременно.
+  Счётчики модулей при параллельной работе — через lock (`SetCheckStats.add`) или слияние после пула.
 - 402 → `LLMPaymentError` (не повторяется), 401/403 → `LLMAuthError`.
 - Подклассы (`openai_compat.py`, `gemini.py`) реализуют только `_request()`.
 - Проверка связи: `python -m validator.llm.selftest` (в обход кэша; `--cache` — с кэшем).
@@ -65,10 +70,17 @@ loader.load_document        файл -> Document (текст + страницы)
 ## Загрузка и сегментация
 - `loader.load_document()` → `Document`: `text` (очищенный), `pages` (диапазоны символов), `page_at(offset)`;
   `has_pages=True` только для PDF. В PDF удаляются колонтитулы/номера страниц, склеиваются переносы.
-  DOCX: заголовки → `#`, списки → `- `, таблицы → `a | b`.
+  DOCX: заголовки → `#`, списки → `- `, таблицы → `a | b`. PDF: таблицы с сеткой (`page.find_tables`) тоже → `a | b`
+  (на месте таблицы, построчный текст ячеек выбрасывается).
 - `segmenter.segment(doc, llm=None)` → `SegmentationResult(requirements, sections, method, warnings)`:
   regex по ID/нумерации (≥3 требований с ID) → иначе LLM (цитаты проверяются `quote_verify.locate`) →
   без LLM запасной режим `modal` (только формулировки «должен/может» — пропускает требования без модальных слов).
+- Таблицы требований (метод `table`): заголовок таблицы с колонкой «Требование/Описание/Requirement» → каждая строка —
+  требование; ID — из колонки «№/ID/Код», прочие колонки → `Requirement.attributes` (Приоритет → проверка Ranked
+  не срабатывает). Таблицы без такой колонки (параметры, глоссарий) не трогаются.
+- ID: `segmenter.ID_CORE` — FR-01, REQ-001, ТТ-3 и составные P2P-FR-01, B2C-NFR-03, SYS.FR-1.2 (общий для
+  отчёта и проверки набора). В PDF с заголовками по шрифту строка без пометки шрифта заголовком не считается
+  (иначе перенесённый пункт нумерованного списка выглядит как «4 Максимальный …»).
 - `Section.heading` — заголовок дословно (для цитаты при пропусках), `Requirement.start/end` — позиция в `Document.text`.
 - Отладка: `python -m validator segment <файл> [--no-llm] [--no-cache]`.
 - Тесты с реальным API помечены `@pytest.mark.llm` (`pytest -m "not llm"` — офлайн).
@@ -142,6 +154,15 @@ loader.load_document        файл -> Document (текст + страницы)
 - `expected_defects.json` — эталон дефектов: `req_id` (null — дефект набора), `criterion`, `severity`, `quote`, `description`, `related_req_ids` для противоречий. Чистые требования: FR-01, FR-03, FR-06, FR-08, NFR-02, NFR-07.
 - `sample_no_ids.md` и `sample_requirements.pdf` — **генерируются** `python scripts/build_fixtures.py`; руками не править, после правки MD перегенерировать.
 - `tests/test_fixtures.py` проверяет, что все цитаты эталона есть в MD, no-ids и тексте PDF.
+- `holdout/` — **не для отладки** (промпты и словари под них не подгонять): `holdout_table.docx` (таблица
+  №|Требование|Приоритет|Источник), `holdout_noid.pdf` (без ID, нумерованные списки, ненумерованные заголовки;
+  исходник `holdout_noid.src.md`), `holdout_en.md` (англ. SRS). Генерация: `python scripts/build_holdout.py`.
+  Эталон `holdout/expected_defects.json`: по файлу `n_requirements`, `clean` и `defects[].req` — фрагменты текста
+  требования (код находит требование после разбиения), `must_not` — критерии, которые не должны срабатывать.
+- `large/large_120.md` — синтетика на 120 требований для замера скорости (`scripts/build_large.py`), без эталона.
+- Eval всех: `python scripts/eval.py --all [-q]`. Текущее (combined): основная 35/35, table 10/10, noid 10/10, en 7/7;
+  ложных 1 (noid R-020 «рост не более 10%» без базового значения — спорно). Противоречие по требованию
+  засчитывается и парой набора S-xx, включающей требование.
 
 ## Правила
 - **LLM отвечает только строгим JSON** по заданной схеме; ответ валидируется pydantic-моделями (`models.py`). Невалидный ответ — повтор/ошибка, не «как-нибудь распарсить».

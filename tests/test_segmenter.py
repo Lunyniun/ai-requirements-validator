@@ -130,3 +130,21 @@ def test_no_ids_llm():
     for r, rid in zip(seg.requirements, EXPECTED_IDS):
         assert normalize(r.text) == normalize(MD_TEXTS[rid]), (r.report_id, rid)
         assert r.section == SECTIONS[rid]
+
+
+def test_composite_ids(tmp_path):
+    md = ("# ТЗ\n\n## 2. Требования\n\n"
+          "- **P2P-FR-01.** Система должна A.\n- **B2C-NFR-03.** Система должна B.\n"
+          "- **SYS.FR-1.2** Система должна C.\n- AES-256 — алгоритм шифрования.\n")
+    path = tmp_path / "c.md"
+    path.write_text(md, encoding="utf-8")
+    seg = segment(load_document(path))
+    assert [r.doc_id for r in seg.requirements] == ["P2P-FR-01", "B2C-NFR-03", "SYS.FR-1.2"]
+
+
+def test_pdf_wrapped_numbered_item_is_not_heading():
+    doc = load_document(FIX / "holdout" / "holdout_noid.pdf")
+    seg = segment(doc)
+    titles = [s.title for s in seg.sections]
+    assert "Начисление кешбэка" in titles and "Подключение к программе" in titles
+    assert not any(t.startswith(("Максимальный", "Партнёры")) for t in titles)

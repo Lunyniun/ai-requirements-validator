@@ -54,14 +54,14 @@ class _PDF(FPDF):
         self.cell(0, 10, f"Стр. {self.page_no()}", align="C")
 
 
-def md_to_pdf(md: str, out: Path) -> int:
+def md_to_pdf(md: str, out: Path, title: str = "ТЗ: модуль P2P-переводов «Демо Банк Онлайн»") -> int:
     regular, bold = find_fonts()
     pdf = _PDF(format="A4")
     pdf.set_margins(20, 20, 20)
     pdf.set_auto_page_break(True, margin=20)
     pdf.add_font("Body", "", str(regular))
     pdf.add_font("Body", "B", str(bold))
-    pdf.set_title("ТЗ: модуль P2P-переводов «Демо Банк Онлайн»")
+    pdf.set_title(title)
     pdf.set_creation_date(datetime(2026, 11, 10, tzinfo=timezone.utc))  # воспроизводимая сборка
     pdf.add_page()
 

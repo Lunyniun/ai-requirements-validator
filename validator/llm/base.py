@@ -8,21 +8,30 @@ from __future__ import annotations
 
 import hashlib
 import json
+import os
+import random
 import re
 import threading
 import time
 from abc import ABC, abstractmethod
+from concurrent.futures import ThreadPoolExecutor
 from dataclasses import asdict, dataclass, field
 from pathlib import Path
-from typing import Any, Callable, Optional
+from typing import Any, Callable, Optional, TypeVar
 
 from pydantic import BaseModel, ValidationError
+
+T = TypeVar("T")
+R = TypeVar("R")
 
 PROJECT_ROOT = Path(__file__).resolve().parents[2]
 DEFAULT_CACHE_DIR = PROJECT_ROOT / "cache"
 
-MAX_ATTEMPTS = 3
+MAX_ATTEMPTS = 3  # попыток при невалидном ответе (JSON/схема/validate)
+MAX_TRANSIENT_ATTEMPTS = 6  # попыток при 429/5xx/сети — при параллельных запросах лимиты провайдера вероятнее
 BASE_DELAY_S = 2.0
+MAX_DELAY_S = 30.0
+DEFAULT_CONCURRENCY = 4  # одновременных запросов к API (env LLM_MAX_CONCURRENCY)
 
 
 # ---------------------------------------------------------------- ошибки
@@ -41,7 +50,11 @@ class LLMAuthError(LLMError):
 
 
 class TransientLLMError(Exception):
-    """429/5xx/сетевые сбои — имеет смысл повторить."""
+    """429/5xx/сетевые сбои — имеет смысл повторить. retry_after — пауза из заголовка Retry-After, с."""
+
+    def __init__(self, message: str = "", retry_after: Optional[float] = None) -> None:
+        super().__init__(message)
+        self.retry_after = retry_after
 
 
 # ---------------------------------------------------------------- типы
@@ -93,15 +106,32 @@ class LLMClient(ABC):
         cache_dir: Optional[Path] = DEFAULT_CACHE_DIR,
         use_cache: bool = True,
         max_attempts: int = MAX_ATTEMPTS,
+        max_transient_attempts: int = MAX_TRANSIENT_ATTEMPTS,
         base_delay: float = BASE_DELAY_S,
+        max_concurrency: Optional[int] = None,
     ) -> None:
         self.model = model
         self.cache_dir = Path(cache_dir) if cache_dir else None
         self.use_cache = use_cache and self.cache_dir is not None
         self.max_attempts = max_attempts
+        self.max_transient_attempts = max(max_transient_attempts, max_attempts)
         self.base_delay = base_delay
+        if max_concurrency is None:
+            env = os.getenv("LLM_MAX_CONCURRENCY", "").strip()
+            max_concurrency = int(env) if env.isdigit() and int(env) > 0 else DEFAULT_CONCURRENCY
+        self.max_concurrency = max_concurrency
         self.stats = LLMStats()
         self._lock = threading.Lock()
+        self._slots = threading.BoundedSemaphore(max_concurrency)
+
+    def map(self, fn: Callable[[T], R], items: list[T]) -> list[R]:
+        """fn(item) для всех элементов параллельно (не более max_concurrency одновременно), порядок сохраняется.
+        Первая ошибка (402, 401, исчерпанные повторы) пробрасывается."""
+        items = list(items)
+        if len(items) <= 1 or self.max_concurrency <= 1:
+            return [fn(x) for x in items]
+        with ThreadPoolExecutor(max_workers=min(self.max_concurrency, len(items))) as pool:
+            return list(pool.map(fn, items))
 
     # ---- публичный API
 
@@ -133,15 +163,22 @@ class LLMClient(ABC):
 
         messages = [Message("user", user)]
         last_error = ""
-        for attempt in range(1, self.max_attempts + 1):
-            if attempt > 1:
+        invalid = transient = 0  # раздельные бюджеты: невалидные ответы и временные ошибки API
+        pause: Optional[float] = None
+        while invalid < self.max_attempts and transient < self.max_transient_attempts:
+            if invalid + transient > 0:
                 with self._lock:
                     self.stats.retries += 1
-                time.sleep(self.base_delay * 2 ** (attempt - 2))
+                n = invalid + transient
+                delay = pause if pause is not None else self.base_delay * 2 ** (n - 1)
+                time.sleep(min(delay, MAX_DELAY_S) * (1 + random.random() * 0.25 if self.base_delay else 1))
+                pause = None
 
             try:
                 raw = self._request_counted(system, messages, schema)
             except TransientLLMError as exc:
+                transient += 1
+                pause = exc.retry_after
                 last_error = f"временная ошибка API: {exc}"
                 continue
 
@@ -151,6 +188,7 @@ class LLMClient(ABC):
                 if problem:
                     raise ValueError(problem)
             except ValueError as exc:
+                invalid += 1
                 last_error = str(exc)
                 # сообщаем модели, что было не так
                 messages = messages + [
@@ -168,7 +206,7 @@ class LLMClient(ABC):
 
         raise LLMError(
             f"{self.provider}/{self.model}: не удалось получить валидный ответ "
-            f"за {self.max_attempts} попытки. Последняя ошибка: {last_error}"
+            f"(попыток: {invalid + transient}). Последняя ошибка: {last_error}"
         )
 
     # ---- для подклассов
@@ -184,7 +222,8 @@ class LLMClient(ABC):
     ) -> RawResponse:
         with self._lock:
             self.stats.calls += 1
-        raw = self._request(system, messages, schema)
+        with self._slots:  # не больше max_concurrency одновременных запросов
+            raw = self._request(system, messages, schema)
         with self._lock:
             self.stats.prompt_tokens += raw.prompt_tokens
             self.stats.completion_tokens += raw.completion_tokens

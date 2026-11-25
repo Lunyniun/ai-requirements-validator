@@ -85,3 +85,52 @@ def test_cache_hit(tmp_path):
     # другой промпт — другой ключ
     c3 = FakeClient(['{"value": 7}'], cache_dir=tmp_path)
     assert c3.generate_json("s", "u2", Answer) == {"value": 7}
+
+
+def test_transient_errors_have_own_budget(tmp_path):
+    # 429 пять раз подряд — всё ещё успех (бюджет временных ошибок больше, чем невалидных ответов)
+    script = [TransientLLMError("429")] * 5 + ['{"value": 6}']
+    c = FakeClient(script, cache_dir=tmp_path)
+    assert c.generate_json("s", "u", Answer) == {"value": 6}
+    assert c.stats.calls == 6 and c.stats.retries == 5
+
+
+def test_transient_gives_up(tmp_path):
+    c = FakeClient([TransientLLMError("503")] * 10, cache_dir=tmp_path, max_transient_attempts=4)
+    with pytest.raises(LLMError):
+        c.generate_json("s", "u", Answer)
+    assert c.stats.calls == 4
+
+
+def test_retry_after_is_honoured(tmp_path, monkeypatch):
+    slept = []
+    monkeypatch.setattr("validator.llm.base.time.sleep", lambda s: slept.append(s))
+    c = FakeClient([TransientLLMError("429", retry_after=7.0), '{"value": 1}'], cache_dir=tmp_path)
+    c.base_delay = 2.0
+    c.generate_json("s", "u", Answer)
+    assert 7.0 <= slept[0] <= 7.0 * 1.25
+
+
+def test_map_parallel_keeps_order_and_limits_concurrency(tmp_path):
+    import threading
+    import time
+
+    active, peak = [0], [0]
+    lock = threading.Lock()
+
+    class Slow(LLMClient):
+        provider = "fake"
+
+        def _request(self, system, messages, schema):
+            with lock:
+                active[0] += 1
+                peak[0] = max(peak[0], active[0])
+            time.sleep(0.05)
+            with lock:
+                active[0] -= 1
+            return RawResponse(text='{"value": %s}' % messages[0].content, model="m")
+
+    c = Slow("m", cache_dir=tmp_path, use_cache=False, base_delay=0, max_concurrency=3)
+    out = c.map(lambda i: c.generate_json("s", str(i), Answer)["value"], list(range(10)))
+    assert out == list(range(10))
+    assert peak[0] == 3 and c.stats.calls == 10

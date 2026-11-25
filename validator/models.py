@@ -11,7 +11,7 @@ from .criteria import Criterion
 
 Severity = Literal["critical", "major", "minor"]
 Source = Literal["rule", "llm", "rule+llm"]
-SegmentMethod = Literal["regex", "llm", "modal"]
+SegmentMethod = Literal["regex", "table", "llm", "modal"]
 
 NO_DOC_ID = "—"
 
@@ -82,6 +82,9 @@ class Requirement(BaseModel):
     text: str = Field(..., description="Дословная формулировка требования (без ID)")
     start: Optional[int] = Field(None, description="Начало требования в Document.text")
     end: Optional[int] = Field(None, description="Конец требования в Document.text")
+    attributes: dict[str, str] = Field(
+        default_factory=dict, description="Атрибуты из таблицы требований: «Приоритет», «Источник»…"
+    )
 
 
 class SegmentationResult(BaseModel):

@@ -16,6 +16,7 @@ from __future__ import annotations
 import logging
 import math
 import re
+import threading
 from collections import Counter
 from dataclasses import dataclass, field
 from pathlib import Path
@@ -302,31 +303,44 @@ def check(doc: Document, seg: SegmentationResult, llm: LLMClient,
     per_req: dict[str, list[Violation]] = {}
 
     batches = make_batches(seg.requirements)
-    for batch in batches:
-        stats.batches += 1
-        if on_batch:
-            on_batch(stats.batches, len(batches))
+    done = [0]
+    progress_lock = threading.Lock()
+
+    def run_batch(batch: list[Requirement]) -> tuple[dict[str, list[Violation]], SingleCheckStats]:
+        """Одна пачка со своими счётчиками (пачки идут параллельно, счётчики сливаются после)."""
+        st = SingleCheckStats(batches=1)
         user = build_user_prompt(context, batch, related_requirements(batch, seg.requirements, stems))
         validate = _missing_ids_validator(batch)
 
         data = llm.generate_json(system, user, BatchResponse, validate=validate)
-        found, bad = _process(data, batch, doc, stats)
+        found, bad = _process(data, batch, doc, st)
 
         if bad:
-            stats.quote_retries += 1
-            stats.note(
+            st.quote_retries += 1
+            st.note(
                 f"Пачка {batch[0].report_id}…{batch[-1].report_id}: цитаты не найдены "
                 f"({sum(map(len, bad.values()))} шт.) — повтор"
             )
             data2 = llm.generate_json(system, user + _quote_feedback(bad), BatchResponse, validate=validate)
-            found2, bad2 = _process(data2, batch, doc, stats)
+            found2, bad2 = _process(data2, batch, doc, st)
             for rid in bad:  # для проблемных требований берём ответ повтора
                 found[rid] = found2.get(rid, [])
                 for q in bad2.get(rid, []):
-                    stats.dropped_quotes += 1
-                    stats.note(f"{rid}: цитата не найдена в тексте требования после повтора, отброшена: «{q}»")
+                    st.dropped_quotes += 1
+                    st.note(f"{rid}: цитата не найдена в тексте требования после повтора, отброшена: «{q}»")
+        if on_batch:
+            with progress_lock:
+                done[0] += 1
+                on_batch(done[0], len(batches))
+        return found, st
 
+    for found, st in llm.map(run_batch, batches):
         per_req.update(found)
+        stats.batches += st.batches
+        stats.quote_retries += st.quote_retries
+        stats.dropped_quotes += st.dropped_quotes
+        stats.dropped_criteria += st.dropped_criteria
+        stats.log.extend(st.log)
 
     violations = _dedupe([v for r in seg.requirements for v in per_req.get(r.report_id, [])])
     statuses = {r.report_id: ("DEFECTS" if per_req.get(r.report_id) else "OK") for r in seg.requirements}

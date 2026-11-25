@@ -282,3 +282,13 @@ def test_partial_on_defective_requirements_links_see_also(pdf):
     res = checks_set.check(doc, seg, RouterLLM(completeness=[resp]), single)
     v = next(v for v in res.violations if v.aspect == "Доступность и надёжность")
     assert v.see_also == "NFR-03" and v.id and v.id.startswith("S-")
+
+
+@pytest.mark.parametrize("term, quote, ok", [
+    ("Заявка", "для 95% Заявок при нагрузке", True),
+    ("Клиент", "позволять Клиенту выполнить", True),
+    ("Абонент", "Клиент должен иметь возможность", False),
+    ("user", "User sessions shall expire", True),
+])
+def test_term_in_quote_handles_declension(term, quote, ok):
+    assert checks_set._term_in_quote(term, quote) is ok

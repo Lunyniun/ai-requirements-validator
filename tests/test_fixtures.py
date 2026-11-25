@@ -72,3 +72,27 @@ def test_pdf_cyrillic_and_quotes(pdf_pages):
     for d in DEFECTS:
         if d.get("quote"):
             assert norm(d["quote"]) in full, d["quote"]
+
+
+# ---------------------------------------------------------------- holdout
+
+HOLDOUT = FIX / "holdout"
+GOLD = {k: v for k, v in json.loads((HOLDOUT / "expected_defects.json").read_text(encoding="utf-8")).items()
+        if not k.startswith("_")}
+
+
+@pytest.mark.parametrize("name", sorted(GOLD))
+def test_holdout_gold_refers_to_real_text(name):
+    from validator.loader import load_document
+    from validator.quote_verify import locate
+
+    doc = load_document(HOLDOUT / name)
+    gold = GOLD[name]
+    defect_reqs = {d["req"] for d in gold["defects"] if d["req"]}
+    assert not defect_reqs & set(gold["clean"]), "требование не может быть и чистым, и с дефектом"
+    assert len(defect_reqs) + len(gold["clean"]) == gold["n_requirements"]
+    for key in list(defect_reqs) + gold["clean"]:
+        assert locate(key, doc.text) is not None, key
+    for d in gold["defects"]:
+        assert locate(d["quote"], doc.text) is not None, d
+        assert d["severity"] in {"critical", "major", "minor"}

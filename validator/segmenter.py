@@ -7,6 +7,10 @@
    дословные цитаты, каждая ищется в тексте (quote_verify.locate); ненайденные отбрасываются.
    Без LLM — запасной вариант: абзацы/пункты с формулировками «должен/может/shall/must».
 3. Требованиям без ID документа присваиваются R-001, R-002…, doc_id = «—».
+
+Таблицы требований (строки «a | b | c» из DOCX/PDF или Markdown-таблицы): если в заголовке таблицы есть
+колонка требования («Требование», «Описание», «Requirement»…), каждая строка — одно требование;
+ID берётся из колонки «№»/«ID», прочие колонки («Приоритет», «Источник»…) — в Requirement.attributes.
 """
 
 from __future__ import annotations
@@ -29,7 +33,9 @@ PROMPTS_DIR = Path(__file__).parent / "prompts"
 
 # ---------------------------------------------------------------- регулярные выражения
 
-_ID_CORE = r"[A-ZА-ЯЁ]{1,6}[-_]\d{1,4}(?:\.\d{1,3})*"
+# ID требования: FR-01, REQ-001, ТТ-3, а также составные префиксы P2P-FR-01, B2C-NFR-03, SYS.FR-1.2
+ID_CORE = r"[A-ZА-ЯЁ][A-ZА-ЯЁ0-9]{0,7}(?:[-_.][A-ZА-ЯЁ][A-ZА-ЯЁ0-9]{0,7}){0,2}[-_]\d{1,4}(?:\.\d{1,3})*"
+_ID_CORE = ID_CORE
 _ID_LINE_RE = re.compile(
     rf"^\s*\|?\s*(?:[-*•▪◦–]\s+)?(?:\*\*|__)?\[?(?P<id>{_ID_CORE})\]?(?:\*\*|__)?[.:)]?(?:\*\*|__)?"
     rf"\s*(?:[-–—:|]\s*)?(?P<rest>\S.*)$"
@@ -41,6 +47,27 @@ _NUM_REQ_RE = re.compile(r"^\s*(?P<num>\d{1,2}(?:\.\d{1,3}){1,4})\.?\s+(?P<rest>
 _MD_HEADING_RE = re.compile(r"^(?P<hashes>#{1,6})\s+(?P<title>.+?)\s*#*\s*$")
 _NUMBERED_TITLE_RE = re.compile(r"^(?P<num>\d{1,2}(?:\.\d{1,3}){0,4})\.?\s+(?P<title>\S.*)$")
 _BULLET_RE = re.compile(r"^\s*(?:[-*•▪◦–]|\d{1,2}[.)])\s+")
+
+# таблицы требований: заголовки колонок (сравнение без регистра, ё=е)
+_TABLE_REQ_COL_RE = re.compile(
+    r"требовани|формулировк|описани|содержани|requirement|description|statement|^текст|^text$"
+)
+_TABLE_ID_COL_RE = re.compile(
+    r"^(?:№|#|n|no\.?|nr\.?|id|ид|идентификатор\w*|номер|код|№\s*п/?п|п/?п|ref\.?|req\.?\s*id|номер требования)$"
+)
+_TABLE_SEP_RE = re.compile(r"^\|?\s*:?-{2,}:?\s*(?:\|\s*:?-{2,}:?\s*)*\|?$")
+
+
+def _table_cells(line: str) -> list[str]:
+    t = line.strip()
+    if t.startswith("|") and t.endswith("|") and len(t) > 1:
+        t = t[1:-1]
+    return [c.strip() for c in t.split("|")]
+
+
+def _is_table_line(line: str) -> bool:
+    return " | " in line or (line.strip().startswith("|") and line.strip().count("|") >= 2)
+
 
 _MODAL_RE = re.compile(
     r"\b(?:долж(?:ен|на|но|ны)|обязан\w*|может|могут|shall|must|should)\b", re.IGNORECASE
@@ -56,8 +83,11 @@ def _is_modal(text: str) -> bool:
     return bool(_MODAL_RE.search(text))
 
 
-def _heading(line: str, fmt: str, hint_level: Optional[int] = None) -> Optional[tuple[str, str, int]]:
-    """(номер, заголовок, уровень) или None. hint_level — уровень по шрифту (PDF)."""
+def _heading(line: str, fmt: str, hint_level: Optional[int] = None,
+             font_headings: bool = False) -> Optional[tuple[str, str, int]]:
+    """(номер, заголовок, уровень) или None. hint_level — уровень по шрифту (PDF).
+    font_headings=True — заголовки документа распознаны по шрифту: строка без такой пометки заголовком не
+    считается (иначе пункт нумерованного списка, перенесённый на следующую строку, похож на заголовок)."""
     if hint_level is not None:
         title = _clean(line)
         if not _is_modal(title):
@@ -74,8 +104,8 @@ def _heading(line: str, fmt: str, hint_level: Optional[int] = None) -> Optional[
             num = n.group("num")
             return num, n.group("title"), num.count(".") + 1
         return "", title, len(m.group("hashes"))
-    if fmt == "md":
-        return None  # в markdown заголовки — только через #
+    if fmt == "md" or font_headings:
+        return None  # в markdown заголовки — только через #; в PDF с размеченными шрифтами — только по шрифту
     n = _NUMBERED_TITLE_RE.match(line.strip())
     if not n:
         return None
@@ -119,6 +149,8 @@ class _Block:
     end: int
     lines: list[str] = field(default_factory=list)
     doc_id: Optional[str] = None  # None — блок без ID (кандидат для modal-режима)
+    table: bool = False  # строка таблицы требований (требование заведомо)
+    attributes: dict[str, str] = field(default_factory=dict)
 
     @property
     def text(self) -> str:
@@ -140,18 +172,30 @@ def _scan(doc: Document) -> tuple[list[Section], list[_Block], list[_Block]]:
             (id_blocks if cur.doc_id else plain_blocks).append(cur)
             cur = None
 
-    offset = 0
-    for raw in doc.text.split("\n"):
-        line_start, line_end = offset, offset + len(raw)
-        offset = line_end + 1
+    raw_lines = doc.text.split("\n")
+    starts, pos = [], 0
+    for raw in raw_lines:
+        starts.append(pos)
+        pos += len(raw) + 1
+    table_rows = _table_requirements(raw_lines, starts)  # индекс строки -> блок требования из таблицы
+    table_lines = set(table_rows) | _table_header_lines(raw_lines)
+
+    for i, raw in enumerate(raw_lines):
+        line_start, line_end = starts[i], starts[i] + len(raw)
         line = raw.strip()
+
+        if i in table_lines:
+            close()
+            if i in table_rows:
+                id_blocks.append(table_rows[i])
+            continue
 
         if not line:
             if not pdf:
                 close()
             continue
 
-        h = _heading(line, doc.format, hints.get(line_start))
+        h = _heading(line, doc.format, hints.get(line_start), font_headings=pdf and bool(hints))
         if h:
             close()
             num, title, level = h
@@ -185,6 +229,69 @@ def _scan(doc: Document) -> tuple[list[Section], list[_Block], list[_Block]]:
             cur.end = line_end
     close()
     return sections, id_blocks, plain_blocks
+
+
+def _header_columns(cells: list[str]) -> Optional[tuple[int, Optional[int]]]:
+    """(колонка требования, колонка ID) для строки-заголовка таблицы требований или None."""
+    folded = [c.lower().replace("ё", "е").strip(" *_.:") for c in cells]
+    req = next((i for i, c in enumerate(folded) if _TABLE_REQ_COL_RE.search(c)), None)
+    if req is None or len(cells) < 2:
+        return None
+    ident = next((i for i, c in enumerate(folded) if i != req and _TABLE_ID_COL_RE.match(c)), None)
+    return req, ident
+
+
+def _table_groups(raw_lines: list[str]) -> list[list[int]]:
+    groups: list[list[int]] = []
+    cur: list[int] = []
+    for i, raw in enumerate(raw_lines):
+        if raw.strip() and _is_table_line(raw):
+            cur.append(i)
+        else:
+            if cur:
+                groups.append(cur)
+            cur = []
+    if cur:
+        groups.append(cur)
+    return groups
+
+
+def _table_header_lines(raw_lines: list[str]) -> set[int]:
+    out: set[int] = set()
+    for g in _table_groups(raw_lines):
+        if _header_columns(_table_cells(raw_lines[g[0]])):
+            out.add(g[0])
+            out.update(i for i in g if _TABLE_SEP_RE.match(raw_lines[i].strip()))
+    return out
+
+
+def _table_requirements(raw_lines: list[str], starts: list[int]) -> dict[int, _Block]:
+    """Строки таблиц требований → блоки (одна строка — одно требование)."""
+    out: dict[int, _Block] = {}
+    for g in _table_groups(raw_lines):
+        header = _table_cells(raw_lines[g[0]])
+        cols = _header_columns(header)
+        if cols is None:
+            continue
+        req_col, id_col = cols
+        for i in g[1:]:
+            raw = raw_lines[i]
+            if _TABLE_SEP_RE.match(raw.strip()):
+                continue
+            cells = _table_cells(raw)
+            if len(cells) != len(header):
+                continue
+            text = _clean(cells[req_col])
+            if len(text.split()) < 3:  # пустые и служебные строки
+                continue
+            doc_id = _clean(cells[id_col]).rstrip(".") if id_col is not None else ""
+            pos = raw.find(cells[req_col])
+            start = starts[i] + max(pos, 0)
+            attrs = {_clean(h): _clean(c) for j, (h, c) in enumerate(zip(header, cells))
+                     if j not in (req_col, id_col) and _clean(h) and _clean(c)}
+            out[i] = _Block(start=start, end=start + len(cells[req_col]), lines=[cells[req_col]],
+                            doc_id=doc_id or None, table=True, attributes=attrs)
+    return out
 
 
 def _section_at(sections: list[Section], offset: int) -> Optional[str]:
@@ -232,9 +339,13 @@ def _segment_llm(
     system = (PROMPTS_DIR / "segment_system.md").read_text(encoding="utf-8")
     spans: list[tuple[int, int, Optional[str]]] = []
     warnings: list[str] = []
-    for a, b in _chunks(doc, sections):
-        user = f"Фрагмент документа «{doc.name}»:\n<<<\n{doc.text[a:b]}\n>>>"
-        resp = llm.generate_json(system, user, _SegResponse)
+    chunks = _chunks(doc, sections)
+
+    def ask(chunk: tuple[int, int]) -> dict:
+        a, b = chunk
+        return llm.generate_json(system, f"Фрагмент документа «{doc.name}»:\n<<<\n{doc.text[a:b]}\n>>>", _SegResponse)
+
+    for (a, b), resp in zip(chunks, llm.map(ask, chunks)):  # куски — параллельно
         for item in resp["requirements"]:
             span = locate(item["quote"], doc.text, a, b) or locate(item["quote"], doc.text)
             if span is None:
@@ -273,14 +384,21 @@ def segment(doc: Document, llm: Optional[LLMClient] = None) -> SegmentationResul
     if len(id_blocks) >= MIN_REGEX_REQS:
         reqs: list[Requirement] = []
         seen: dict[str, int] = {}
-        for b in id_blocks:
-            assert b.doc_id
-            seen[b.doc_id] = seen.get(b.doc_id, 0) + 1
-            report_id = b.doc_id if seen[b.doc_id] == 1 else f"{b.doc_id}#{seen[b.doc_id]}"
-            if seen[b.doc_id] > 1:
-                warnings.append(f"ID {b.doc_id} встречается в документе повторно")
-            reqs.append(_make_req(doc, sections, report_id, b.doc_id, b.start, b.end, b.text))
-        return SegmentationResult(requirements=reqs, sections=sections, method="regex", warnings=warnings)
+        n_noid = 0
+        for b in sorted(id_blocks, key=lambda b: b.start):
+            if b.doc_id:
+                seen[b.doc_id] = seen.get(b.doc_id, 0) + 1
+                report_id = b.doc_id if seen[b.doc_id] == 1 else f"{b.doc_id}#{seen[b.doc_id]}"
+                if seen[b.doc_id] > 1:
+                    warnings.append(f"ID {b.doc_id} встречается в документе повторно")
+            else:  # строка таблицы без колонки ID
+                n_noid += 1
+                report_id = f"R-{n_noid:03d}"
+            req = _make_req(doc, sections, report_id, b.doc_id or NO_DOC_ID, b.start, b.end, b.text)
+            req.attributes = b.attributes
+            reqs.append(req)
+        method = "table" if any(b.table for b in id_blocks) else "regex"
+        return SegmentationResult(requirements=reqs, sections=sections, method=method, warnings=warnings)
 
     if llm is not None:
         spans, warnings = _segment_llm(doc, sections, llm)

@@ -77,7 +77,11 @@ def test_open_lists_and_weak(text, word):
 
 
 def test_singular():
-    assert "неатомарность" in _crit(_single("Клиент должен иметь возможность скачать и/или распечатать выписку за 12 месяцев."))
+    # «и/или» — неоднозначность (неясно, оба варианта или один), а не неатомарность
+    v = _single("Клиент должен иметь возможность скачать и/или распечатать выписку за 12 месяцев.")
+    assert any(x.criterion == "неоднозначность" and "и/или" in x.quote for x in v)
+    assert any(x.criterion == "неоднозначность" and "and/or" in x.quote
+               for x in _single("The Approver shall be able to approve and/or reject expense items."))
     assert "неатомарность" in _crit(_single("Система должна хранить логи 90 дней и должна архивировать их ежемесячно."))
     v = _single("Клиент должен иметь возможность создать шаблон, изменить шаблон, удалить шаблон и отправить платёж по шаблону.")
     s = next(x for x in v if x.criterion == "неатомарность")

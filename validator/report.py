@@ -21,6 +21,7 @@ from jinja2 import Environment, FileSystemLoader, StrictUndefined
 from .criteria import CRITERIA, SEVERITY_RANK
 from .models import NO_DOC_ID, Requirement, Violation
 from .pipeline import AnalysisResult
+from .segmenter import ID_CORE
 
 TEMPLATES_DIR = Path(__file__).parent / "templates"
 
@@ -268,7 +269,8 @@ def passport(res: AnalysisResult) -> list[tuple[str, str]]:
         ("Повторов запросов", str(st.retries + res.single_stats.quote_retries + res.set_stats.quote_retries)),
         ("Токенов (вход / выход / всего)", f"{st.prompt_tokens} / {st.completion_tokens} / {st.total_tokens}"),
         ("Отброшено неподтверждённых цитат", str(res.dropped_quotes)),
-        ("Метод разбиения", {"regex": "по идентификаторам в документе", "llm": "LLM (ID в документе нет)",
+        ("Метод разбиения", {"regex": "по идентификаторам в документе", "table": "по таблице требований",
+                             "llm": "LLM (ID в документе нет)",
                              "modal": "по модальным глаголам (без LLM)"}[res.seg.method]),
         ("Время работы", f"{res.duration_s:.1f} с"),
     ]
@@ -285,7 +287,7 @@ def link_refs(text: str, known: set[str]) -> str:
     def repl(m: re.Match) -> str:
         t = m.group(0)
         return f"[{t}](#{anchor(t)})" if t in known else t
-    return re.sub(r"(?<![\w\[#-])(S-\d{2}|[A-ZА-ЯЁ]{1,6}-\d{1,4}(?:\.\d+)*|R-\d{3})(?![\w\]-])", repl, text)
+    return re.sub(rf"(?<![\w\[#.-])(S-\d{{2}}|{ID_CORE}|R-\d{{3}})(?![\w\]-])", repl, text)
 
 
 def build_context(res: AnalysisResult) -> dict[str, Any]:

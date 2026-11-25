@@ -3,7 +3,7 @@
 from __future__ import annotations
 
 import json
-from typing import Any
+from typing import Any, Optional
 
 import openai
 from pydantic import BaseModel
@@ -73,8 +73,16 @@ def _map_status_error(exc: openai.APIStatusError) -> Exception:
     if code in (401, 403):
         return LLMAuthError(f"{code}: {msg}")
     if code == 429 or code >= 500:
-        return TransientLLMError(f"{code}: {msg}")
+        return TransientLLMError(f"{code}: {msg}", retry_after=_retry_after(exc))
     return LLMError(f"{code}: {msg}")
+
+
+def _retry_after(exc: openai.APIStatusError) -> Optional[float]:
+    try:
+        value = exc.response.headers.get("retry-after")
+        return float(value) if value else None
+    except (AttributeError, TypeError, ValueError):
+        return None
 
 
 def _error_message(exc: openai.APIStatusError) -> str:
