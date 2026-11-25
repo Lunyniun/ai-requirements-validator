@@ -14,7 +14,7 @@ import time
 from abc import ABC, abstractmethod
 from dataclasses import asdict, dataclass, field
 from pathlib import Path
-from typing import Any, Optional
+from typing import Any, Callable, Optional
 
 from pydantic import BaseModel, ValidationError
 
@@ -105,8 +105,18 @@ class LLMClient(ABC):
 
     # ---- публичный API
 
-    def generate_json(self, system: str, user: str, schema: type[BaseModel]) -> dict[str, Any]:
-        """Возвращает ответ модели как dict, гарантированно валидный по `schema`."""
+    def generate_json(
+        self,
+        system: str,
+        user: str,
+        schema: type[BaseModel],
+        validate: Optional[Callable[[dict[str, Any]], Optional[str]]] = None,
+    ) -> dict[str, Any]:
+        """Возвращает ответ модели как dict, гарантированно валидный по `schema`.
+
+        validate(data) -> None | str — дополнительная смысловая проверка; строка с ошибкой
+        приводит к повтору с этой подсказкой модели (как при невалидном JSON).
+        """
         schema_json = json.dumps(schema.model_json_schema(), ensure_ascii=False, sort_keys=True)
         key = self._cache_key(system, user, schema_json)
 
@@ -114,9 +124,10 @@ class LLMClient(ABC):
         if cached is not None:
             try:
                 data = schema.model_validate(cached).model_dump(mode="json")
-                with self._lock:
-                    self.stats.cache_hits += 1
-                return data
+                if validate is None or validate(data) is None:
+                    with self._lock:
+                        self.stats.cache_hits += 1
+                    return data
             except ValidationError:
                 pass  # схема поменялась — кэш устарел, идём в API
 
@@ -136,6 +147,9 @@ class LLMClient(ABC):
 
             try:
                 data = self._parse(raw.text, schema)
+                problem = validate(data) if validate is not None else None
+                if problem:
+                    raise ValueError(problem)
             except ValueError as exc:
                 last_error = str(exc)
                 # сообщаем модели, что было не так

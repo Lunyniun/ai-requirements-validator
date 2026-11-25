@@ -15,8 +15,7 @@ from validator.segmenter import segment
 
 ROOT = Path(__file__).resolve().parents[1]
 FIX = ROOT / "tests" / "fixtures"
-sys.path.insert(0, str(ROOT / "scripts"))
-from eval_rules import CLEAN_IDS, evaluate  # noqa: E402
+from validator.evaluation import run  # noqa: E402
 
 
 def _single(text: str, doc_id: str = "FR-01", section: str = "3.1 Функции"):
@@ -119,9 +118,10 @@ def test_nfr_without_units():
 
 @pytest.mark.parametrize("name", ["sample_requirements.pdf", "sample_requirements.md"])
 def test_fixture_against_expected(name):
-    r = evaluate(FIX / name)
-    assert r["clean_fp"] == [], [(v.requirement_id, v.criterion, v.quote) for v in r["clean_fp"]]
-    caught = {(e["req_id"], e["criterion"]) for e in r["caught"]}
+    _, _, scores = run(FIX / name, ["rules"])
+    r = scores["rules"]
+    assert r.clean_fp == [], [(v.requirement_id, v.criterion, v.quote) for v in r.clean_fp]
+    caught = {(e["req_id"], e["criterion"]) for e in r.caught}
     must = {
         ("FR-02", "неоднозначность"), ("FR-02", "непроверяемость"), ("FR-04", "неоднозначность"),
         ("FR-09", "неатомарность"), ("FR-10", "неполнота"), ("FR-11", "проектное решение"),
@@ -132,7 +132,7 @@ def test_fixture_against_expected(name):
         ("NFR-06", "непроверяемость"), (None, "неполнота"),
     }
     assert must <= caught, must - caught
-    assert len(r["caught"]) >= 20
+    assert len(r.caught) >= 20
 
 
 def test_fixture_violations_are_grounded():

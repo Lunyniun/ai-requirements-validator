@@ -8,8 +8,10 @@ from typing import Literal, Optional
 
 from pydantic import BaseModel, Field
 
+from .criteria import Criterion
+
 Severity = Literal["critical", "major", "minor"]
-Source = Literal["rule", "llm"]
+Source = Literal["rule", "llm", "rule+llm"]
 SegmentMethod = Literal["regex", "llm", "modal"]
 
 NO_DOC_ID = "—"
@@ -96,7 +98,7 @@ class Violation(BaseModel):
     requirement_id: Optional[str] = Field(
         None, description="report_id требования; None — нарушение уровня набора"
     )
-    criterion: str = Field(..., description="Критерий: неоднозначность, непроверяемость и т.п.")
+    criterion: Criterion = Field(..., description="Критерий из фиксированного списка criteria.CRITERIA")
     standard_ref: str = Field(..., description="Ссылка на стандарт, например 'ISO/IEC/IEEE 29148:2018 п.5.2.5'")
     severity: Severity
     quote: str = Field(..., description="Дословная цитата из документа")
