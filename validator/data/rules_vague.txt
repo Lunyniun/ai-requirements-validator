@@ -1,0 +1,94 @@
+# Размытые и непроверяемые формулировки (ISO/IEC/IEEE 29148 п.5.2.5 Unambiguous/Verifiable, IEEE 830 п.4.3.2/4.3.6).
+#
+# Формат строки:  шаблон | тип   (разделитель колонок — « | » с пробелами)
+#   шаблон: слова через пробел; «*» в конце слова — любое окончание (быстр* = быстро/быстрый/быстрым…);
+#           «re:» — регулярное выражение. Сравнение без учёта регистра, ё = е.
+#   тип:
+#     vague — размытая оценка качества → неоднозначность (+ непроверяемость, если в требовании нет чисел с единицами)
+#     weak  — оборот, делающий требование необязательным → неоднозначность (+ непроверяемость, как vague)
+#     open  — открытый перечень → неоднозначность
+#     nonum — дефект, только если рядом нет числа (минимальная сумма — 100 тенге — не дефект) → непроверяемость
+
+# --- скорость
+быстр* | vague
+медленн* | vague
+оперативн* | vague
+своевременн* | vague
+мгновенн* | vague
+незамедлительн* | vague
+без задерж* | vague
+# --- удобство, понятность
+удобн* | vague
+интуитивн* | vague
+дружелюбн* | vague
+понятн* | vague
+наглядн* | vague
+легк* | vague
+современн* | vague
+красив* | vague
+привлекательн* | vague
+# --- качество
+корректн* | vague
+правильн* | vague
+оптимальн* | vague
+эффективн* | vague
+достаточн* | vague
+приемлем* | vague
+разумн* | vague
+гибк* | vague
+надежн* | vague
+стабильн* | vague
+качественн* | vague
+высок* | vague
+низк* | vague
+значительн* | vague
+существенн* | vague
+наилучш* | vague
+минимизир* | vague
+максимизир* | vague
+# --- необязательность
+по возможности | weak
+при необходимости | weak
+по мере необходимости | weak
+в случае необходимости | weak
+если возможно | weak
+по усмотрению | weak
+как правило | weak
+желательно | weak
+# --- открытые перечни
+и т.д. | open
+и т. д. | open
+и т.п. | open
+и т. п. | open
+и пр. | open
+и другие | open
+и др. | open
+# --- без числа
+максимальн* | nonum
+минимальн* | nonum
+наибольш* | nonum
+наименьш* | nonum
+# --- English
+user-friendly | vague
+fast | vague
+quick* | vague
+easy | vague
+easily | vague
+intuitive* | vague
+flexible | vague
+robust | vague
+efficient* | vague
+reliable | vague
+modern | vague
+adequate* | vague
+appropriate | vague
+sufficient* | vague
+as appropriate | weak
+if possible | weak
+where possible | weak
+as needed | weak
+if necessary | weak
+etc. | open
+and so on | open
+maximum | nonum
+minimum | nonum
