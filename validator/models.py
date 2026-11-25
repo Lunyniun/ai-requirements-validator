@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import bisect
 from datetime import datetime
 from typing import Literal, Optional
 
@@ -9,32 +10,76 @@ from pydantic import BaseModel, Field
 
 Severity = Literal["critical", "major", "minor"]
 Source = Literal["rule", "llm"]
+SegmentMethod = Literal["regex", "llm", "modal"]
+
+NO_DOC_ID = "—"
 
 
 class Page(BaseModel):
-    """Страница исходного документа (для PDF — физическая, для прочих форматов — условная)."""
+    """Страница документа: диапазон символов [start, end) в Document.text."""
 
     number: int = Field(..., ge=1, description="Номер страницы, с 1")
-    text: str
+    start: int
+    end: int
 
 
 class Document(BaseModel):
-    """Загруженный документ требований."""
+    """Загруженный документ требований (колонтитулы и номера страниц уже удалены)."""
 
     name: str = Field(..., description="Имя файла документа")
     path: str
-    text: str = Field(..., description="Полный текст документа")
+    format: str = Field(..., description="pdf | docx | md | txt")
+    text: str = Field(..., description="Полный очищенный текст документа")
     pages: list[Page] = Field(default_factory=list)
+    has_pages: bool = Field(False, description="True только для форматов с реальными страницами (PDF)")
+
+    def page_at(self, offset: int) -> Optional[int]:
+        """Номер страницы для позиции в тексте; None, если у формата нет страниц."""
+        if not self.has_pages or not self.pages:
+            return None
+        starts = [p.start for p in self.pages]
+        i = bisect.bisect_right(starts, offset) - 1
+        return self.pages[max(i, 0)].number
+
+    def page_text(self, number: int) -> str:
+        for p in self.pages:
+            if p.number == number:
+                return self.text[p.start : p.end]
+        raise KeyError(number)
+
+
+class Section(BaseModel):
+    """Раздел документа (по заголовку)."""
+
+    number: str = Field("", description="Номер раздела, например '3.2'; пусто, если не нумерован")
+    title: str
+    heading: str = Field("", description="Заголовок дословно, как в документе (для цитирования)")
+    level: int = 1
+    page: Optional[int] = None
+    start: int = Field(..., description="Позиция заголовка в Document.text")
+
+    @property
+    def label(self) -> str:
+        return f"{self.number} {self.title}".strip()
 
 
 class Requirement(BaseModel):
     """Отдельное требование, выделенное из документа."""
 
-    report_id: str = Field(..., description="ID в отчёте, например R-001")
-    doc_id: Optional[str] = Field(None, description="ID в документе, если есть (например FR-12)")
-    section: Optional[str] = Field(None, description="Раздел документа")
-    page: Optional[int] = Field(None, description="Страница документа")
-    text: str = Field(..., description="Дословная формулировка/цитата требования")
+    report_id: str = Field(..., description="ID в отчёте: ID документа или R-001…")
+    doc_id: str = Field(NO_DOC_ID, description="ID в документе (FR-12, 3.2.1); '—', если нет")
+    section: Optional[str] = Field(None, description="Раздел: номер + заголовок")
+    page: Optional[int] = Field(None, description="Страница начала требования (только PDF)")
+    text: str = Field(..., description="Дословная формулировка требования (без ID)")
+    start: Optional[int] = Field(None, description="Начало требования в Document.text")
+    end: Optional[int] = Field(None, description="Конец требования в Document.text")
+
+
+class SegmentationResult(BaseModel):
+    requirements: list[Requirement] = Field(default_factory=list)
+    sections: list[Section] = Field(default_factory=list)
+    method: SegmentMethod = "regex"
+    warnings: list[str] = Field(default_factory=list)
 
 
 class Violation(BaseModel):
