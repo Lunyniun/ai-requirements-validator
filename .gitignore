@@ -1,0 +1,19 @@
+# Виртуальные окружения
+.venv/
+venv/
+
+# Секреты
+.env
+
+# Python
+__pycache__/
+*.pyc
+.pytest_cache/
+
+# Артефакты запуска
+cache/
+output/
+
+# IDE
+.idea/
+.vscode/
