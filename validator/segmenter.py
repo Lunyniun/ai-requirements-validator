@@ -56,8 +56,16 @@ def _is_modal(text: str) -> bool:
     return bool(_MODAL_RE.search(text))
 
 
-def _heading(line: str, fmt: str) -> Optional[tuple[str, str, int]]:
-    """(номер, заголовок, уровень) или None."""
+def _heading(line: str, fmt: str, hint_level: Optional[int] = None) -> Optional[tuple[str, str, int]]:
+    """(номер, заголовок, уровень) или None. hint_level — уровень по шрифту (PDF)."""
+    if hint_level is not None:
+        title = _clean(line)
+        if not _is_modal(title):
+            n = _NUMBERED_TITLE_RE.match(title)
+            if n:
+                num = n.group("num")
+                return num, n.group("title"), num.count(".") + 1
+            return "", title, hint_level
     m = _MD_HEADING_RE.match(line)
     if m:
         title = _clean(m.group("title"))
@@ -124,6 +132,7 @@ def _scan(doc: Document) -> tuple[list[Section], list[_Block], list[_Block]]:
     plain_blocks: list[_Block] = []
     cur: Optional[_Block] = None
     pdf = doc.format == "pdf"
+    hints = {h.start: h.level for h in doc.heading_hints}
 
     def close() -> None:
         nonlocal cur
@@ -142,7 +151,7 @@ def _scan(doc: Document) -> tuple[list[Section], list[_Block], list[_Block]]:
                 close()
             continue
 
-        h = _heading(line, doc.format)
+        h = _heading(line, doc.format, hints.get(line_start))
         if h:
             close()
             num, title, level = h

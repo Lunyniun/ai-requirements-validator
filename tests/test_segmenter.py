@@ -73,11 +73,33 @@ def test_pdf_regex():
 def test_sections_list_pdf():
     seg = segment(load_document(FIX / "sample_requirements.pdf"))
     labels = [s.label for s in seg.sections]
-    assert labels[:2] == ["1 Введение", "1.1 Назначение документа"]
+    # ненумерованные заголовки титульной части распознаны по шрифту
+    assert labels[:4] == [
+        "Техническое задание",
+        "Модуль P2P-переводов мобильного приложения «Демо Банк Онлайн»",
+        "1 Введение",
+        "1.1 Назначение документа",
+    ]
     assert "4.2 Надёжность" in labels and labels[-1] == "5 Приёмка"
     s = next(s for s in seg.sections if s.number == "4.2")
     assert s.heading == "4.2 Надёжность" and s.page == 3 and s.level == 2
     assert next(s for s in seg.sections if s.number == "1").heading == "1. Введение"
+
+
+def test_pdf_unnumbered_headings_by_font():
+    md = (FIX / "sample_requirements.md").read_text(encoding="utf-8")
+    md_headings = [
+        (len(m.group(1)), re.sub(r"^\d+(?:\.\d+)*\.?\s+", "", m.group(2)))
+        for m in re.finditer(r"^(#{1,6})\s+(.+)$", md, re.MULTILINE)
+    ]
+    seg = segment(load_document(FIX / "sample_unnumbered_headings.pdf"))
+    # ровно те же заголовки, с теми же уровнями, без ложных разделов из основного текста
+    assert [(s.level, s.title) for s in seg.sections] == md_headings
+    assert all(s.number == "" for s in seg.sections)
+    by_id = {r.doc_id: r for r in seg.requirements}
+    assert len(by_id) == 26
+    assert by_id["FR-01"].section == "Регистрация и аутентификация"
+    assert by_id["NFR-03"].section == "Надёжность" and by_id["NFR-03"].page == 3
 
 
 def test_no_ids_without_llm_falls_back_to_modal():

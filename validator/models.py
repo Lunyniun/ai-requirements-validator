@@ -23,6 +23,13 @@ class Page(BaseModel):
     end: int
 
 
+class HeadingHint(BaseModel):
+    """Строка, распознанная как заголовок по оформлению (крупный/жирный шрифт в PDF)."""
+
+    start: int = Field(..., description="Начало строки в Document.text")
+    level: int = Field(..., ge=1, description="Уровень по размеру шрифта: 1 — самый крупный")
+
+
 class Document(BaseModel):
     """Загруженный документ требований (колонтитулы и номера страниц уже удалены)."""
 
@@ -32,6 +39,7 @@ class Document(BaseModel):
     text: str = Field(..., description="Полный очищенный текст документа")
     pages: list[Page] = Field(default_factory=list)
     has_pages: bool = Field(False, description="True только для форматов с реальными страницами (PDF)")
+    heading_hints: list[HeadingHint] = Field(default_factory=list)
 
     def page_at(self, offset: int) -> Optional[int]:
         """Номер страницы для позиции в тексте; None, если у формата нет страниц."""
