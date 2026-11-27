@@ -176,6 +176,10 @@ loader.load_document        файл -> Document (текст + страницы)
 - `replay/sample_requirements/` + `examples/{sample_requirements,holdout_table}/report.{md,html,json}` — сдаваемые
   артефакты; `examples/sample_requirements` генерируется командой с `--replay` и должен совпадать с ней
   (кроме даты, времени работы и версии агента в паспорте). `output/` и `cache/` — в .gitignore.
+- Проверка «как у жюри» (чистый клон, новый venv, `pip install -r requirements.txt`): без `.env` команда с
+  `--replay` даёт отчёт, совпадающий с `examples/sample_requirements` кроме даты и версии агента; с `.env` обычная
+  команда работает (живой DeepSeek: 10 вызовов, ~15 с, eval 35/35). Отчёты пишутся с LF (`.gitattributes`: eol=lf).
+- Секреты: перед сдачей искать во всей истории `git log -p --all` шаблоны `sk-`, `AIza`, `api_key=` и значение ключа.
 - Тег версии ставится после прогона на документе организаторов.
 
 ## Правила
