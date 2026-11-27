@@ -16,14 +16,16 @@ from dataclasses import dataclass, field
 from pathlib import Path
 from typing import Any, Optional
 
-from fastapi import FastAPI, File, HTTPException, UploadFile
+from fastapi import Body, FastAPI, File, Form, HTTPException, UploadFile
 from fastapi.responses import FileResponse, HTMLResponse, JSONResponse, StreamingResponse
 from fastapi.staticfiles import StaticFiles
 from jinja2 import Environment, FileSystemLoader
 
 from .. import pipeline, report
 from ..config import ConfigError, load_settings
+from ..checks_set import SET_CHECKS
 from . import document as document_view
+from . import view as report_view
 from .export import defects_csv
 
 HERE = Path(__file__).parent
@@ -47,6 +49,9 @@ class Job:
     events: list[dict[str, Any]] = field(default_factory=list)
     done: bool = False
     lock: threading.Lock = field(default_factory=threading.Lock)
+    result: Optional[pipeline.AnalysisResult] = None  # исходный результат — для настроек отчёта
+    view: report_view.ViewSettings = field(default_factory=report_view.ViewSettings)
+    write_lock: threading.Lock = field(default_factory=threading.Lock)
 
     def emit(self, **event: Any) -> None:
         with self.lock:
@@ -108,7 +113,24 @@ def _error_text(exc: Exception) -> str:
     return f"Проверка прервалась: {exc}"
 
 
-def _run(job: Job, path: Path, llm_factory) -> None:
+def _write(job: Job) -> None:
+    """Отчёт (MD, HTML, JSON) и данные режима «Документ» — по исходному результату с учётом настроек."""
+    with job.write_lock:
+        res = report_view.apply(job.result, job.view)
+        report.write(res, job.folder / "report.md", html=True)
+        (job.folder / "document.json").write_text(json.dumps(document_view.build(res), ensure_ascii=False),
+                                                  encoding="utf-8")
+
+
+def _parse_skip(raw: str) -> frozenset[str]:
+    skip = frozenset(x.strip() for x in raw.split(",") if x.strip())
+    unknown = skip - set(SET_CHECKS)
+    if unknown:
+        raise ValueError(f"неизвестные проверки: {', '.join(sorted(unknown))}")
+    return skip
+
+
+def _run(job: Job, path: Path, llm_factory, skip: frozenset[str] = frozenset()) -> None:
     def progress(msg: str) -> None:
         m = _STAGE_RE.match(msg.strip())
         if m:
@@ -123,10 +145,11 @@ def _run(job: Job, path: Path, llm_factory) -> None:
 
     try:
         llm, provider, model = llm_factory()
-        res = pipeline.run(path, llm, provider=provider, model=model, progress=progress, events=event)
-        report.write(res, job.folder / "report.md", html=True)
-        (job.folder / "document.json").write_text(json.dumps(document_view.build(res), ensure_ascii=False),
-                                                  encoding="utf-8")
+        job.result = pipeline.run(path, llm, provider=provider, model=model, progress=progress, events=event,
+                                  skip_set_checks=skip)
+        (job.folder / "report.full.json").write_text(
+            json.dumps(report.to_json(job.result), ensure_ascii=False), encoding="utf-8")
+        _write(job)
         job.emit(type="done")
     except Exception as exc:  # noqa: BLE001 — любая ошибка показывается в интерфейсе
         job.emit(type="error", message=_error_text(exc))
@@ -154,7 +177,11 @@ def create_app(workdir: Optional[Path] = None) -> FastAPI:
             f.lstrip(".").upper() for f in sorted(FORMATS, key=[".pdf", ".docx", ".md", ".txt"].index)))
 
     @app.post("/api/jobs")
-    async def upload(file: UploadFile = File(...)) -> JSONResponse:
+    async def upload(file: UploadFile = File(...), skip: str = Form("")) -> JSONResponse:
+        try:
+            skip_set = _parse_skip(skip)
+        except ValueError as exc:
+            return JSONResponse({"error": str(exc)}, status_code=400)
         name = Path(file.filename or "документ").name
         if Path(name).suffix.lower() not in FORMATS:
             return JSONResponse({"error": "Поддерживаются PDF, DOCX, MD и TXT."}, status_code=400)
@@ -166,16 +193,20 @@ def create_app(workdir: Optional[Path] = None) -> FastAPI:
         job = jobs.new(name)
         path = job.folder / name
         path.write_bytes(data)
-        threading.Thread(target=_run, args=(job, path, make_llm), daemon=True).start()
+        threading.Thread(target=_run, args=(job, path, make_llm, skip_set), daemon=True).start()
         return JSONResponse({"id": job.id, "name": name})
 
     @app.post("/api/example")
-    def example() -> JSONResponse:
+    def example(skip: str = Body("", embed=True)) -> JSONResponse:
+        try:
+            skip_set = _parse_skip(skip)
+        except ValueError as exc:
+            return JSONResponse({"error": str(exc)}, status_code=400)
         job = jobs.new(EXAMPLE_DOC.name)
         if EXAMPLE_DOC.is_file() and EXAMPLE_REPLAY.is_dir():
             path = job.folder / EXAMPLE_DOC.name
             shutil.copyfile(EXAMPLE_DOC, path)
-            threading.Thread(target=_run, args=(job, path, make_replay_llm), daemon=True).start()
+            threading.Thread(target=_run, args=(job, path, make_replay_llm, skip_set), daemon=True).start()
         elif (EXAMPLE_DIR / "report.json").is_file():  # клон без документа организаторов — готовый отчёт
             _copy_example(job)
         else:
@@ -202,11 +233,26 @@ def create_app(workdir: Optional[Path] = None) -> FastAPI:
                                  headers={"Cache-Control": "no-cache", "X-Accel-Buffering": "no"})
 
     @app.get("/api/jobs/{jid}/report")
-    def report_json(jid: str) -> FileResponse:
-        path = jobs.get(jid).folder / "report.json"
+    def report_json(jid: str, full: bool = False) -> FileResponse:
+        folder = jobs.get(jid).folder
+        path = folder / "report.full.json" if full and (folder / "report.full.json").is_file() else folder / "report.json"
         if not path.is_file():
             raise HTTPException(404, "Отчёт ещё не готов")
         return FileResponse(path, media_type="application/json")
+
+    @app.get("/api/jobs/{jid}/view")
+    def get_view(jid: str) -> JSONResponse:
+        job = jobs.get(jid)
+        return JSONResponse({"available": job.result is not None, **job.view.model_dump()})
+
+    @app.post("/api/jobs/{jid}/view")
+    def set_view(jid: str, settings: report_view.ViewSettings) -> JSONResponse:
+        job = jobs.get(jid)
+        if job.result is None:
+            return JSONResponse({"error": "Настройки отчёта доступны после проверки документа."}, status_code=409)
+        job.view = settings
+        _write(job)
+        return JSONResponse({"ok": True, **settings.model_dump()})
 
     @app.get("/api/jobs/{jid}/document")
     def document(jid: str) -> FileResponse:

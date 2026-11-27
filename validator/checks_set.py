@@ -953,9 +953,14 @@ def check_completeness(doc: Document, seg: SegmentationResult, llm: LLMClient, s
 # ---------------------------------------------------------------- публичный API
 
 
+SET_CHECKS = ("pairs", "terminology", "completeness")  # что можно отключить в веб-интерфейсе
+
+
 def check(doc: Document, seg: SegmentationResult, llm: Optional[LLMClient],
-          single_violations: Optional[list[Violation]] = None) -> SetCheckResult:
-    """Проверка набора. llm=None — только детерминированные проверки."""
+          single_violations: Optional[list[Violation]] = None,
+          skip: frozenset[str] = frozenset()) -> SetCheckResult:
+    """Проверка набора. llm=None — только детерминированные проверки.
+    skip — отключённые пользователем LLM-проверки из SET_CHECKS (по умолчанию выполняются все)."""
     single = [v.model_copy() for v in (single_violations or [])]
     stats = SetCheckStats()
     violations: list[Violation] = deterministic(doc, seg)
@@ -965,10 +970,12 @@ def check(doc: Document, seg: SegmentationResult, llm: Optional[LLMClient],
     # пары, терминология и полнота независимы — при наличии LLM идут одновременно
     # (общий лимит одновременных запросов задаёт LLMClient)
     with ThreadPoolExecutor(max_workers=3) as pool:
-        f_pairs = pool.submit(find_pairs, doc, seg, llm, single, stats)
-        f_terms = pool.submit(find_terminology, doc, seg, llm, stats) if llm is not None else None
-        f_comp = pool.submit(check_completeness, doc, seg, llm, stats, single) if llm is not None else None
-        pairs = f_pairs.result()
+        f_pairs = pool.submit(find_pairs, doc, seg, llm, single, stats) if "pairs" not in skip else None
+        f_terms = (pool.submit(find_terminology, doc, seg, llm, stats)
+                   if llm is not None and "terminology" not in skip else None)
+        f_comp = (pool.submit(check_completeness, doc, seg, llm, stats, single)
+                  if llm is not None and "completeness" not in skip else None)
+        pairs = f_pairs.result() if f_pairs else []
         concepts = f_terms.result() if f_terms else []
         comp_vs, aspect_results = f_comp.result() if f_comp else ([], [])
 

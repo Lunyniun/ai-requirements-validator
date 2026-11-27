@@ -109,3 +109,66 @@ def test_live_events_document_and_csv(client):
     body = csv_resp.content.decode("utf-8")
     assert body.startswith("﻿№;Требование;")
     assert "FR-02;" in body and "противоречие" in body
+
+
+def _run_job(client, **form):
+    data = (FIX / "sample_requirements.md").read_bytes()
+    resp = client.post("/api/jobs", files={"file": ("sample_requirements.md", data, "text/markdown")}, data=form)
+    assert resp.status_code == 200, resp.text
+    jid = resp.json()["id"]
+    assert _events(client, jid)[-1] == {"type": "done"}
+    return jid
+
+
+def test_skip_set_checks_is_recorded(client):
+    jid = _run_job(client, skip="completeness")
+    report = client.get(f"/api/jobs/{jid}/report").json()
+    assert report["completeness"] == []
+    assert any("полнота" in n for n in report["passport"]["user_notes"])
+    md = client.get(f"/api/jobs/{jid}/download/md").text
+    assert "Настройки пользователя" in md and "Вердикт рассчитан по оставшимся нарушениям" in md
+
+
+def test_default_run_has_no_user_notes(client):
+    jid = _run_job(client)
+    report = client.get(f"/api/jobs/{jid}/report").json()
+    assert report["passport"]["user_notes"] == []
+    assert "Настройки пользователя" not in client.get(f"/api/jobs/{jid}/download/md").text
+
+
+def test_unknown_skip_rejected(client):
+    data = (FIX / "sample_requirements.md").read_bytes()
+    resp = client.post("/api/jobs", files={"file": ("a.md", data, "text/markdown")}, data={"skip": "всё"})
+    assert resp.status_code == 400
+
+
+def test_view_settings_recompute_and_reset(client):
+    jid = _run_job(client)
+    full = client.get(f"/api/jobs/{jid}/report").json()
+    contra = next(v for v in full["set_violations"] if v["criterion"] == "противоречие")
+    fr02 = next(v for v in full["requirement_violations"] if v["requirement_id"] == "FR-02")
+    key = f"{fr02['requirement_id']}|{fr02['criterion']}|{fr02['quote']}"
+
+    resp = client.post(f"/api/jobs/{jid}/view", json={"dismissed": [contra["id"], key]})
+    assert resp.status_code == 200
+    rep = client.get(f"/api/jobs/{jid}/report").json()
+    assert all(v["id"] != contra["id"] for v in rep["set_violations"])
+    assert not any(v["requirement_id"] == "FR-02" and v["quote"] == fr02["quote"] for v in rep["requirement_violations"])
+    assert rep["summary"]["unique_violations"] < full["summary"]["unique_violations"]
+    assert "противоречие" not in rep["summary"]["by_criterion"]  # вердикт пересчитан тем же report.py
+    assert any("не дефект" in n for n in rep["passport"]["user_notes"])
+    # полный отчёт не меняется — по нему строится список настроек
+    assert client.get(f"/api/jobs/{jid}/report?full=true").json()["summary"] == full["summary"]
+
+    client.post(f"/api/jobs/{jid}/view", json={"min_severity": "critical"})
+    rep = client.get(f"/api/jobs/{jid}/report").json()
+    assert {v["severity"] for v in rep["requirement_violations"] + rep["set_violations"]} <= {"critical"}
+
+    client.post(f"/api/jobs/{jid}/view", json={})
+    assert client.get(f"/api/jobs/{jid}/report").json()["summary"] == full["summary"]
+    assert client.get(f"/api/jobs/{jid}/view").json()["available"] is True
+
+
+def test_view_rejects_bad_settings(client):
+    jid = _run_job(client)
+    assert client.post(f"/api/jobs/{jid}/view", json={"min_severity": "всё"}).status_code == 422

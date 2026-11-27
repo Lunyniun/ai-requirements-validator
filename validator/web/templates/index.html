@@ -21,7 +21,13 @@
       <span class="brand-sep" aria-hidden="true"></span>
       <span class="wordmark">Проверка ТЗ</span>
     </a>
-    <button class="bar-btn" type="button" data-action="home" hidden>Новая проверка</button>
+    <div class="bar-actions">
+      <button class="bar-btn" type="button" data-action="home" hidden>Новая проверка</button>
+      <button class="gear" id="gear" type="button" aria-label="Настройки" aria-haspopup="dialog">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M10.3 3.6a1.8 1.8 0 0 1 3.4 0l.3.9a1.8 1.8 0 0 0 2.5 1l.8-.4a1.8 1.8 0 0 1 2.4 2.4l-.4.8a1.8 1.8 0 0 0 1 2.5l.9.3a1.8 1.8 0 0 1 0 3.4l-.9.3a1.8 1.8 0 0 0-1 2.5l.4.8a1.8 1.8 0 0 1-2.4 2.4l-.8-.4a1.8 1.8 0 0 0-2.5 1l-.3.9a1.8 1.8 0 0 1-3.4 0l-.3-.9a1.8 1.8 0 0 0-2.5-1l-.8.4a1.8 1.8 0 0 1-2.4-2.4l.4-.8a1.8 1.8 0 0 0-1-2.5l-.9-.3a1.8 1.8 0 0 1 0-3.4l.9-.3a1.8 1.8 0 0 0 1-2.5l-.4-.8a1.8 1.8 0 0 1 2.4-2.4l.8.4a1.8 1.8 0 0 0 2.5-1z"/><circle cx="12" cy="12" r="3"/></svg>
+        <span class="gear-dot" hidden></span>
+      </button>
+    </div>
   </div>
 </header>
 
@@ -82,6 +88,7 @@
         <h1 class="verdict-title"><span class="dot dot-lg" id="v-dot"></span><span id="v-title"></span></h1>
         <p class="verdict-reason" id="v-reason"></p>
         <p class="verdict-doc muted" id="v-doc"></p>
+        <p class="applied" id="applied" hidden><span id="applied-text"></span><button type="button" class="text-link inline" id="applied-reset">Показать всё</button></p>
       </div>
 
       <div class="metrics" id="metrics"></div>
@@ -142,6 +149,16 @@
 </main>
 
 <div class="tip" id="tip" role="tooltip" hidden></div>
+<aside class="sheet settings" id="settings" role="dialog" aria-modal="true" aria-labelledby="st-title" hidden>
+  <div class="sheet-grip" aria-hidden="true"></div>
+  <div class="sheet-head">
+    <h2 class="sheet-id" id="st-title">Настройки</h2>
+    <button class="close" id="st-close" type="button" aria-label="Закрыть">
+      <svg viewBox="0 0 20 20" aria-hidden="true"><path d="m5 5 10 10M15 5 5 15"/></svg>
+    </button>
+  </div>
+  <div class="sheet-body" id="st-body"></div>
+</aside>
 <div class="scrim" id="scrim" hidden></div>
 <aside class="sheet" id="sheet" role="dialog" aria-modal="true" aria-labelledby="sh-id" hidden>
   <div class="sheet-grip" aria-hidden="true"></div>

@@ -196,6 +196,10 @@
 ## 7. Заключение
 
 ### {{ verdict.icon }} {{ verdict.title }}
+{% if res.user_notes %}
+
+> Часть проверок отключена или часть нарушений скрыта пользователем ({{ res.user_notes|join("; ") }}). Вердикт рассчитан по оставшимся нарушениям.
+{% endif %}
 
 {% for r in verdict.reasons %}
 - {{ r }}

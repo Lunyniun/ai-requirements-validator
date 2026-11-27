@@ -14,7 +14,14 @@
   const state = {
     file: null, job: null, data: null, doc: null, views: [],
     filter: "all", query: "", section: null, tab: "reqs", lastFocus: null,
+    skip: new Set(), full: null, viewAvailable: false, openReq: null,
+    view: { hide_criteria: [], min_severity: "minor", dismissed: [] },
   };
+  const SET_CHECKS = [["pairs", "Противоречия и дубликаты"], ["terminology", "Терминология"], ["completeness", "Полнота по чек-листу"]];
+  const MIN_SEV = [["minor", "Все"], ["major", "Существенные+"], ["critical", "Критичные"]];
+  // ключ нарушения — как на сервере (web/view.py: violation_key)
+  const vkey = (v) => (!v.requirement_id && v.id ? v.id : `${v.requirement_id}|${v.criterion}|${v.quote}`);
+  const viewIsDefault = () => !state.view.hide_criteria.length && state.view.min_severity === "minor" && !state.view.dismissed.length;
 
   // ------------------------------------------------------------------ утилиты
 
@@ -44,6 +51,8 @@
     }
     $(".bar-btn").hidden = id === "s-upload";
     document.body.classList.toggle("is-home", id === "s-upload");
+    document.body.classList.toggle("is-progress", id === "s-progress");
+    updateGear();
     window.scrollTo({ top: 0 });
   }
 
@@ -83,9 +92,12 @@
     if (!state.file) return;
     const body = new FormData();
     body.append("file", state.file);
+    body.append("skip", [...state.skip].join(","));
     start(fetch("/api/jobs", { method: "POST", body }), state.file.name);
   });
-  $("#example").addEventListener("click", () => start(fetch("/api/example", { method: "POST" }), "requirements.md"));
+  $("#example").addEventListener("click", () => start(fetch("/api/example", {
+    method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ skip: [...state.skip].join(",") }),
+  }), "requirements.md"));
 
   async function start(request, name) {
     notice($("#upload-error"), "");
@@ -224,8 +236,16 @@
       return;
     }
     state.data = await resp.json();
-    const docResp = await fetch(`/api/jobs/${state.job}/document`);
+    const [docResp, fullResp, viewResp] = await Promise.all([
+      fetch(`/api/jobs/${state.job}/document`),
+      fetch(`/api/jobs/${state.job}/report?full=true`),
+      fetch(`/api/jobs/${state.job}/view`),
+    ]);
     state.doc = docResp.ok ? await docResp.json() : null;
+    state.full = fullResp.ok ? await fullResp.json() : state.data;
+    const v = viewResp.ok ? await viewResp.json() : {};
+    state.viewAvailable = !!v.available;
+    state.view = { hide_criteria: v.hide_criteria || [], min_severity: v.min_severity || "minor", dismissed: v.dismissed || [] };
     renderResult();
     show("s-result");
     requestAnimationFrame(() => { placeThumb(); if (state.tab === "doc") drawGutter(); });
@@ -253,7 +273,7 @@
     });
   }
 
-  function renderResult() {
+  function renderResult(keepTab = false) {
     const d = state.data;
     const s = d.summary;
     const contra = s.by_criterion["противоречие"] || 0;
@@ -280,10 +300,13 @@
       .join("");
 
     state.views = buildViews(d);
-    state.filter = "all";
-    state.query = "";
-    state.section = null;
-    $("#q").value = "";
+    if (!keepTab) {
+      state.filter = "all";
+      state.query = "";
+      state.section = null;
+      $("#q").value = "";
+    }
+    renderApplied();
     renderChips();
     renderList();
     renderSet();
@@ -293,7 +316,8 @@
     const hasDoc = !!state.doc;
     $("[data-tab='doc']").hidden = !hasDoc;
     if (hasDoc) renderDoc();
-    selectTab(hasDoc ? "doc" : "reqs", false);
+    if (!keepTab || (state.tab === "doc" && !hasDoc)) selectTab(hasDoc ? "doc" : "reqs", false);
+    else selectTab(state.tab, false);
   }
 
   // ---- требования
@@ -366,7 +390,7 @@
         const occ = v.occurrences?.length ? v.occurrences : [{ requirement_id: v.requirement_id || "", quote: v.quote }];
         const quotes = occ.map(quoteBlock).join(`<span class="pair-sep" aria-hidden="true">↔</span>`);
         const expl = v.explanation.replace(/^Противоречие между [^:]+:\s*/, "");
-        return `<article class="card pair"><div class="pair-head"><span class="dot ${v.severity}"></span>${esc(v.id)}</div><div class="pair-quotes${occ.length > 2 ? " is-many" : ""}">${quotes}</div><p class="pair-expl">${esc(expl)}</p>${fixBlock(v.fix_suggestion)}</article>`;
+        return `<article class="card pair"><div class="pair-head"><span class="dot ${v.severity}"></span>${esc(v.id)}${dismissBtn(v)}</div><div class="pair-quotes${occ.length > 2 ? " is-many" : ""}">${quotes}</div><p class="pair-expl">${esc(expl)}</p>${fixBlock(v.fix_suggestion)}</article>`;
       }).join("");
     }
     const groups = new Map();
@@ -378,7 +402,7 @@
       html += `<h2 class="group-title">${esc(cap(crit))} <span class="count">${items.length}</span></h2><div class="card">`;
       html += items.map((v) => {
         const refs = (v.related_requirement_ids || []).map((r) => `<button type="button" class="quote-ref" data-req="${esc(r)}">${esc(r)}</button>`).join(" ");
-        return `<div class="item"><div class="item-head"><span class="dot ${v.severity}"></span>${esc(v.id)}${refs ? `<span class="item-refs">&nbsp;${refs}</span>` : ""}</div><p class="item-sub">${esc(v.explanation)}</p>${v.quote ? `<p class="item-quote">«${esc(plain(v.quote))}»</p>` : ""}</div>`;
+        return `<div class="item"><div class="item-head"><span class="dot ${v.severity}"></span>${esc(v.id)}${refs ? `<span class="item-refs">&nbsp;${refs}</span>` : ""}${dismissBtn(v)}</div><p class="item-sub">${esc(v.explanation)}</p>${v.quote ? `<p class="item-quote">«${esc(plain(v.quote))}»</p>` : ""}</div>`;
       }).join("");
       html += `</div>`;
     }
@@ -806,14 +830,16 @@
     const ownQuote = v.occurrences?.find((o) => o.requirement_id === rid)?.quote || v.quote;
     const title = v.requirement_id ? cap(v.criterion) : `${cap(v.criterion)} · ${v.id}`;
     const see = v.see_also ? `<p class="v-see">См. ${esc(v.see_also)}</p>` : "";
-    return `<section class="v"><div class="v-head"><span class="dot ${v.severity}"></span>${esc(title)}<span class="sev">${SEV_RU[v.severity] || ""}</span></div><p class="v-ref">${esc(v.standard_ref)}</p>${ownQuote ? `<p class="v-quote">«${esc(plain(ownQuote))}»</p>` : ""}<p class="v-expl">${esc(v.explanation)}</p>${see}${fixBlock(v.fix_suggestion)}</section>`;
+    return `<section class="v"><div class="v-head"><span class="dot ${v.severity}"></span>${esc(title)}<span class="sev">${SEV_RU[v.severity] || ""}</span>${dismissBtn(v)}</div><p class="v-ref">${esc(v.standard_ref)}</p>${ownQuote ? `<p class="v-quote">«${esc(plain(ownQuote))}»</p>` : ""}<p class="v-expl">${esc(v.explanation)}</p>${see}${fixBlock(v.fix_suggestion)}</section>`;
   }
 
   function openSheet(rid, trigger) {
     const view = state.views.find((v) => v.req.report_id === rid);
     if (!view) return;
     const r = view.req;
-    state.lastFocus = trigger || document.activeElement;
+    state.openReq = rid;
+    closeSettings(false);
+    if (trigger !== undefined) state.lastFocus = trigger || document.activeElement;
     $("#sh-id").textContent = r.report_id;
     $("#sh-sec").textContent = [r.section, r.page ? `стр. ${r.page}` : "", r.doc_id && r.doc_id !== "—" && r.doc_id !== r.report_id ? `ID в документе ${r.doc_id}` : ""].filter(Boolean).join(" · ");
     const items = [...view.items].sort((a, b) => SEV[b.severity] - SEV[a.severity]);
@@ -836,6 +862,7 @@
   }
 
   function closeSheet() {
+    state.openReq = null;
     if (sheet.hidden) return;
     sheet.classList.remove("is-open");
     scrim.classList.remove("is-open");
@@ -847,17 +874,180 @@
   }
 
   $("#sh-close").addEventListener("click", closeSheet);
-  scrim.addEventListener("click", closeSheet);
+  scrim.addEventListener("click", () => { closeSheet(); closeSettings(); });
   document.addEventListener("keydown", (e) => {
-    if (e.key === "Escape") closeSheet();
-    if (e.key === "Tab" && !sheet.hidden) {
-      const f = $$("button, [href], input", sheet).filter((el) => !el.disabled && el.offsetParent);
+    if (e.key === "Escape") { closeSheet(); closeSettings(); }
+    const panel = !sheet.hidden ? sheet : !settings.hidden ? settings : null;
+    if (e.key === "Tab" && panel) {
+      const f = $$("button, [href], input", panel).filter((el) => !el.disabled && el.offsetParent);
       if (!f.length) return;
       const [first, last] = [f[0], f[f.length - 1]];
       if (e.shiftKey && document.activeElement === first) { e.preventDefault(); last.focus(); }
       else if (!e.shiftKey && document.activeElement === last) { e.preventDefault(); first.focus(); }
     }
   });
+
+  // ------------------------------------------------------------------ настройки (шестерёнка)
+
+  const settings = $("#settings");
+
+  function dismissBtn(v) {
+    return state.viewAvailable ? `<button type="button" class="not-defect" data-dismiss="${esc(vkey(v))}">Не дефект</button>` : "";
+  }
+
+  function updateGear() {
+    const onResult = $("#s-result").classList.contains("is-active");
+    const active = onResult ? !viewIsDefault() : state.skip.size > 0;
+    $(".gear-dot").hidden = !active;
+  }
+
+  function renderApplied() {
+    const hidden = (state.full?.requirement_violations || []).concat(state.full?.set_violations || [])
+      .filter((v) => !v.see_also).length - (state.data.summary.unique_violations ?? 0);
+    const on = !viewIsDefault();
+    $("#applied").hidden = !on;
+    if (on) {
+      const n = Math.max(0, hidden);
+      $("#applied-text").textContent = n
+        ? `Скрыто по настройкам: ${n} ${plural(n, "нарушение", "нарушения", "нарушений")}`
+        : "Применены настройки отчёта";
+    }
+    updateGear();
+  }
+
+  function criteriaCounts() {
+    const counts = new Map();
+    for (const v of (state.full?.requirement_violations || []).concat(state.full?.set_violations || [])) {
+      if (v.see_also) continue;
+      counts.set(v.criterion, (counts.get(v.criterion) || 0) + 1);
+    }
+    return [...counts.entries()].sort((a, b) => b[1] - a[1]);
+  }
+
+  function switchRow(name, label, checked, extra = "") {
+    return `<label class="switch-row"><span>${esc(label)}${extra}</span><span class="switch"><input type="checkbox" name="${esc(name)}" ${checked ? "checked" : ""}><span></span></span></label>`;
+  }
+
+  function renderSettings() {
+    const onResult = $("#s-result").classList.contains("is-active");
+    let html = "";
+    if (!onResult) {
+      $("#st-title").textContent = "Настройки проверки";
+      html += `<div class="st-group"><p class="st-title">Проверка набора требований</p><div class="st-list" data-group="skip">`;
+      html += SET_CHECKS.map(([k, label]) => switchRow(k, label, !state.skip.has(k))).join("");
+      html += `</div><p class="st-note">Каждое требование проверяется всегда. Отключённые проверки указываются в отчёте.</p></div>`;
+    } else {
+      $("#st-title").textContent = "Настройки отчёта";
+      if (!state.viewAvailable) {
+        html += `<p class="st-note">Настройки отчёта доступны после проверки документа.</p>`;
+      } else {
+        html += `<div class="st-group"><p class="st-title">Показывать</p><div class="seg-small" data-group="min">`;
+        html += MIN_SEV.map(([k, label]) => `<button type="button" data-min="${k}" aria-pressed="${state.view.min_severity === k}">${label}</button>`).join("");
+        html += `</div></div>`;
+        html += `<div class="st-group"><p class="st-title">Критерии</p><div class="st-list" data-group="criteria">`;
+        html += criteriaCounts().map(([c, n]) => switchRow(c, cap(c), !state.view.hide_criteria.includes(c), `<span class="count">${n}</span>`)).join("");
+        html += `</div></div>`;
+        if (state.view.dismissed.length) {
+          const all = (state.full?.requirement_violations || []).concat(state.full?.set_violations || []);
+          html += `<div class="st-group"><p class="st-title">Отмечено «не дефект»</p><div class="st-list">`;
+          html += state.view.dismissed.map((key) => {
+            const v = all.find((x) => vkey(x) === key);
+            const name = v ? (v.requirement_id ? `${v.requirement_id} · ${v.criterion}` : `${v.id} · ${v.criterion}`) : key;
+            return `<div class="dismissed-row"><span><b>${esc(name)}</b></span><button type="button" class="text-link inline" data-restore="${esc(key)}">Вернуть</button></div>`;
+          }).join("");
+          html += `</div></div>`;
+        }
+        if (!viewIsDefault()) html += `<button type="button" class="secondary st-reset" data-reset>Показать всё</button>`;
+        html += `<p class="st-note">Скрытое не удаляется: сводка, вердикт и скачанные файлы пересчитываются, а в паспорте отчёта перечислено, что скрыто.</p>`;
+      }
+    }
+    $("#st-body").innerHTML = html;
+  }
+
+  function openSettings() {
+    closeSheet();
+    renderSettings();
+    state.lastFocus = $("#gear");
+    settings.hidden = false;
+    scrim.hidden = false;
+    void settings.offsetWidth;
+    settings.classList.add("is-open");
+    scrim.classList.add("is-open");
+    document.body.style.overflow = "hidden";
+    $("#st-close").focus({ preventScroll: true });
+  }
+
+  function closeSettings(restoreFocus = true) {
+    if (settings.hidden) return;
+    settings.classList.remove("is-open");
+    if (sheet.hidden) scrim.classList.remove("is-open");
+    document.body.style.overflow = "";
+    const done = () => { settings.hidden = true; if (sheet.hidden) scrim.hidden = true; };
+    if (reduceMotion.matches) done();
+    else setTimeout(done, 300);
+    if (restoreFocus) $("#gear").focus({ preventScroll: true });
+  }
+
+  $("#gear").addEventListener("click", () => (settings.hidden ? openSettings() : closeSettings()));
+  $("#st-close").addEventListener("click", () => closeSettings());
+
+  let pending = null;
+  async function applyView(next) {
+    state.view = next;
+    updateGear();
+    if (!settings.hidden) renderSettings();
+    clearTimeout(pending);
+    pending = setTimeout(async () => {
+      const box = $(".result");
+      box.classList.add("updating");
+      try {
+        const resp = await fetch(`/api/jobs/${state.job}/view`, {
+          method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(state.view),
+        });
+        if (!resp.ok) throw new Error();
+        const [rep, doc] = await Promise.all([fetch(`/api/jobs/${state.job}/report`), fetch(`/api/jobs/${state.job}/document`)]);
+        state.data = await rep.json();
+        state.doc = doc.ok ? await doc.json() : state.doc;
+        const y = scrollY;
+        renderResult(true);
+        scrollTo({ top: y });
+        if (state.openReq) openSheet(state.openReq);
+      } catch {
+        notice($("#upload-error"), "");
+      } finally {
+        box.classList.remove("updating");
+      }
+    }, 180);
+  }
+
+  $("#st-body").addEventListener("change", (e) => {
+    const inp = e.target.closest("input[type=checkbox]");
+    if (!inp) return;
+    const group = inp.closest("[data-group]")?.dataset.group;
+    if (group === "skip") {
+      if (inp.checked) state.skip.delete(inp.name); else state.skip.add(inp.name);
+      updateGear();
+    } else if (group === "criteria") {
+      const hide = new Set(state.view.hide_criteria);
+      if (inp.checked) hide.delete(inp.name); else hide.add(inp.name);
+      applyView({ ...state.view, hide_criteria: [...hide] });
+    }
+  });
+  $("#st-body").addEventListener("click", (e) => {
+    const min = e.target.closest("[data-min]");
+    if (min) applyView({ ...state.view, min_severity: min.dataset.min });
+    const restore = e.target.closest("[data-restore]");
+    if (restore) applyView({ ...state.view, dismissed: state.view.dismissed.filter((k) => k !== restore.dataset.restore) });
+    if (e.target.closest("[data-reset]")) applyView({ hide_criteria: [], min_severity: "minor", dismissed: [] });
+  });
+  $("#applied-reset").addEventListener("click", () => applyView({ hide_criteria: [], min_severity: "minor", dismissed: [] }));
+  document.addEventListener("click", (e) => {
+    const btn = e.target.closest("[data-dismiss]");
+    if (!btn) return;
+    e.stopPropagation();
+    const key = btn.dataset.dismiss;
+    if (!state.view.dismissed.includes(key)) applyView({ ...state.view, dismissed: [...state.view.dismissed, key] });
+  }, true);
 
   // ------------------------------------------------------------------ новая проверка
 
@@ -867,8 +1057,10 @@
       source?.close();
       resetLive();
       closeSheet();
+      closeSettings(false);
       input.value = "";
       setFile(null);
+      state.data = null;
       show("s-upload");
     });
   }

@@ -49,10 +49,14 @@ class AnalysisResult:
     final_dropped: int = 0  # нарушения, отброшенные финальной проверкой цитат
     merged_overlaps: int = 0
     log: list[str] = field(default_factory=list)
+    user_notes: list[str] = field(default_factory=list)  # что пользователь отключил или скрыл (веб) — в паспорт
 
     @property
     def dropped_quotes(self) -> int:
         return self.single_stats.dropped_quotes + self.set_stats.dropped_quotes + self.final_dropped
+
+
+SKIP_RU = {"pairs": "противоречия и дубликаты", "terminology": "терминология", "completeness": "полнота по чек-листу"}
 
 
 def agent_version() -> str:
@@ -138,7 +142,8 @@ def link_set_duplicates(doc: Document, seg: SegmentationResult, req_vs: list[Vio
 
 
 def run(path: Path, llm: LLMClient, *, provider: str, model: str, progress: Optional[Progress] = None,
-        events: Optional[Callable[[str, dict], None]] = None) -> AnalysisResult:
+        events: Optional[Callable[[str, dict], None]] = None,
+        skip_set_checks: frozenset[str] = frozenset()) -> AnalysisResult:
     """events(вид, данные) — необязательные структурированные события для живого прогресса (веб);
     CLI их не использует."""
     say = progress or (lambda _msg: None)
@@ -175,7 +180,7 @@ def run(path: Path, llm: LLMClient, *, provider: str, model: str, progress: Opti
     say(f"      нарушений по требованиям: {len(merged)}")
 
     say("[5/6] Проверка набора (ISO 29148 п.5.2.6): противоречия, терминология, полнота…")
-    sres = checks_set.check(doc, seg, llm, merged)
+    sres = checks_set.check(doc, seg, llm, merged, skip=skip_set_checks)
     say(f"      нарушений набора: {len(sres.violations)}")
     emit("set", {"count": len(sres.violations),
                  "contradictions": sum(v.criterion == "противоречие" for v in sres.violations)})
@@ -198,4 +203,6 @@ def run(path: Path, llm: LLMClient, *, provider: str, model: str, progress: Opti
         aspects=sres.aspect_results, llm_stats=llm.stats, single_stats=single.stats, set_stats=sres.stats,
         final_dropped=d1 + d2, merged_overlaps=n_overlap,
         log=single.stats.log + sres.stats.log + log,
+        user_notes=[f"не выполнялась проверка набора: {', '.join(SKIP_RU[k] for k in sorted(skip_set_checks))}"]
+        if skip_set_checks else [],
     )

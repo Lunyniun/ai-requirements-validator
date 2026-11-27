@@ -212,6 +212,12 @@ loader.load_document        файл -> Document (текст + страницы)
   (`contradictions` — скобки на полях). `GET /api/jobs/{id}/document`; у готового примера без документа — 404, вкладки нет.
 - Карта: блоки разделов из `report.json` (`sections`, `requirements[].start`), дуги противоречий — `related_requirement_ids`.
 - `/download/csv` — `web/export.py:defects_csv` (UTF-8 BOM, «;», уникальные нарушения без see_also).
+- Настройки (шестерёнка, необязательны, по умолчанию всё включено):
+  до проверки — `skip` (форма `/api/jobs`, JSON `/api/example`) → `pipeline.run(skip_set_checks=)` →
+  `checks_set.check(skip=)` из `SET_CHECKS`; после — `POST /api/jobs/{id}/view` (`web/view.py:ViewSettings`:
+  `hide_criteria`, `min_severity`, `dismissed` по `violation_key`), фильтр исходного `Job.result` и перезапись
+  report.*/document.json через тот же `report.write` (вердикт не дублируется в JS). `report.full.json` — без фильтра.
+  Всё отключённое/скрытое → `AnalysisResult.user_notes` → строка паспорта «Настройки пользователя» и пометка в заключении.
 - Скриншоты для README — `docs/img/`.
 
 ## Сдача

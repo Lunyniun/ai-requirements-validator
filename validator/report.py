@@ -281,7 +281,7 @@ def passport(res: AnalysisResult) -> list[tuple[str, str]]:
                              "modal": "по модальным глаголам (без LLM)",
                              "mixed": "по идентификаторам + LLM для разделов без ID"}[res.seg.method]),
         ("Время работы", f"{res.duration_s:.1f} с"),
-    ]
+    ] + ([("Настройки пользователя", "; ".join(res.user_notes))] if res.user_notes else [])
 
 
 def provider_label(provider: str, model: str) -> str:
@@ -384,6 +384,7 @@ def to_json(res: AnalysisResult) -> dict[str, Any]:
             "temperature": TEMPERATURE,
             "models_seen": st.models_seen, "agent_version": res.agent_version, "duration_s": round(res.duration_s, 2),
             "llm": st.as_dict(), "dropped_quotes": res.dropped_quotes, "segmentation_method": res.seg.method,
+            "user_notes": res.user_notes,
         },
         "sections": [s.model_dump(mode="json") for s in res.seg.sections],
         "requirements": [{**v.req.model_dump(mode="json"), "status": v.status} for v in views],
