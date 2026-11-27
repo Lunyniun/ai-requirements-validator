@@ -59,6 +59,7 @@ def main() -> int:
         s.reconfigure(errors="replace")  # type: ignore[attr-defined]
 
     out = args.out or ROOT / "replay" / args.input.stem
+    version = agent_version()  # до перезаписи папки: иначе git describe увидит изменения и добавит -dirty
     try:
         settings = load_settings()
     except ConfigError as exc:
@@ -92,7 +93,7 @@ def main() -> int:
         "model": settings.model,
         "document": args.input.name,
         "document_sha256": sha,
-        "agent_version": agent_version(),
+        "agent_version": version,
         "responses": copied,
         "created": datetime.now(timezone.utc).isoformat(timespec="seconds"),
     }
