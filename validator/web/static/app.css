@@ -10,9 +10,11 @@
   --line: rgba(0, 0, 0, 0.06);
   --line-strong: rgba(0, 0, 0, 0.1);
   --fill: rgba(118, 118, 128, 0.12);
-  --accent: #0071e3;
-  --accent-hover: #0077ed;
-  --accent-soft: rgba(0, 113, 227, 0.1);
+  --accent: #614998; /* фирменный цвет BCC HUB */
+  --accent-hover: #6d54a8;
+  --accent-soft: rgba(97, 73, 152, 0.1);
+  --button: #614998;
+  --button-hover: #6d54a8;
   --red: #ff3b30;
   --orange: #ff9f0a;
   --yellow: #ffcc00;
@@ -44,9 +46,11 @@
     --line: rgba(255, 255, 255, 0.08);
     --line-strong: rgba(255, 255, 255, 0.14);
     --fill: rgba(118, 118, 128, 0.24);
-    --accent: #2997ff;
-    --accent-hover: #47a6ff;
-    --accent-soft: rgba(41, 151, 255, 0.16);
+    --accent: #a08ad6;
+    --accent-hover: #b09ce0;
+    --accent-soft: rgba(160, 138, 214, 0.18);
+    --button: #7158b8;
+    --button-hover: #7d65c4;
     --mark: rgba(255, 214, 10, 0.36);
     --shadow: 0 0 0 1px rgba(255, 255, 255, 0.02);
     --shadow-lift: 0 24px 64px rgba(0, 0, 0, 0.6);
@@ -101,8 +105,11 @@ button:focus-visible, a:focus-visible { outline: 3px solid color-mix(in srgb, va
   align-items: center;
   justify-content: space-between;
 }
+.brand { display: flex; align-items: center; gap: 12px; text-decoration: none; min-height: 40px; }
+.brand img { display: block; height: 18px; width: auto; }
+.brand-sep { width: 1px; height: 16px; background: var(--line-strong); }
 .wordmark {
-  font-size: 17px;
+  font-size: 15px;
   font-weight: 600;
   letter-spacing: -0.02em;
   color: var(--text);
@@ -119,8 +126,8 @@ button:focus-visible, a:focus-visible { outline: 3px solid color-mix(in srgb, va
 @media (hover: hover) { .bar-btn:hover { text-decoration: underline; } }
 
 body.is-home .bar { background: transparent; border-bottom-color: transparent; -webkit-backdrop-filter: none; backdrop-filter: none; }
-body.is-home .wordmark { opacity: 0; pointer-events: none; }
-.bar, .wordmark { transition: opacity 200ms ease, background-color 200ms ease, border-color 200ms ease; }
+body.is-home .wordmark, body.is-home .brand-sep { opacity: 0; }
+.bar, .wordmark, .brand-sep { transition: opacity 200ms ease, background-color 200ms ease, border-color 200ms ease; }
 
 /* ---------------------------------------------------------------- экраны и переход между ними */
 
@@ -214,13 +221,13 @@ main { position: relative; }
   padding: 0 32px;
   border: 0;
   border-radius: 980px;
-  background: var(--accent);
+  background: var(--button);
   color: #fff;
   font-size: 17px;
   font-weight: 500;
   transition: background-color 200ms ease, transform 160ms var(--ease), opacity 200ms ease;
 }
-@media (hover: hover) { .primary:not(:disabled):hover { background: var(--accent-hover); } }
+@media (hover: hover) { .primary:not(:disabled):hover { background: var(--button-hover); } }
 .primary:not(:disabled):active { transform: scale(0.97); }
 .primary:disabled { opacity: 0.32; cursor: default; }
 
