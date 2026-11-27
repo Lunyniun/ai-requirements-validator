@@ -118,8 +118,14 @@ def test_fixture_traceability_clean(pdf):
 def test_topic_groups_keep_conflicting_pairs_together(pdf):
     _, seg = pdf
     groups = checks_set.topic_groups(seg)
-    where = {r.report_id: i for i, g in enumerate(groups) for r in g}
-    assert where.get("FR-07") is not None and where["FR-07"] == where.get("FR-18")
+    together = lambda a, b: any({a, b} <= {r.report_id for r in g} for g in groups)  # noqa: E731
+    assert together("FR-07", "FR-18")
+    # раздел ≤ 12 требований — одна группа целиком (все пары внутри раздела)
+    by_sec = {}
+    for r in seg.requirements:
+        by_sec.setdefault(r.section, set()).add(r.report_id)
+    small = [ids for ids in by_sec.values() if 2 <= len(ids) <= checks_set.GROUP_MAX]
+    assert small and all(any(ids == {r.report_id for r in g} for g in groups) for ids in small)
     assert all(2 <= len(g) <= checks_set.GROUP_MAX for g in groups)
 
 

@@ -32,3 +32,4 @@ em { color: var(--muted); }
   tr, blockquote { break-inside: avoid; }
   th { background: #eee !important; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
 }
+.na { color: #888; }

@@ -139,15 +139,15 @@ def build_context(doc: Document, seg: SegmentationResult) -> str:
     return "\n\n".join(parts)
 
 
-def _stem_sets(reqs: list[Requirement]) -> dict[str, set[str]]:
-    raw = {r.report_id: {w[:5] for w in _WORD_RE.findall(fold(r.text))} for r in reqs}
+def _stem_sets(reqs: list[Requirement], prefix: int = 5) -> dict[str, set[str]]:
+    raw = {r.report_id: {w[:prefix] for w in _WORD_RE.findall(fold(r.text))} for r in reqs}
     freq = Counter(s for stems in raw.values() for s in stems)
     common = {s for s, n in freq.items() if n > max(2, 0.35 * len(reqs))}
     return {rid: stems - common for rid, stems in raw.items()}
 
 
 def related_requirements(
-    batch: list[Requirement], all_reqs: list[Requirement], stems: dict[str, set[str]]
+    batch: list[Requirement], all_reqs: list[Requirement], stems: dict[str, set[str]], loose: bool = False
 ) -> list[Requirement]:
     """Похожие требования из других пачек (общие значимые слова) — для поиска противоречий."""
     in_batch = {r.report_id for r in batch}
@@ -160,9 +160,12 @@ def related_requirements(
                 continue
             b = stems.get(other.report_id, set())
             common = len(a & b)
-            if common >= 2 and a and b:
+            # loose (смешанный режим): короткие формулировки без ID («Целое число тенге, обе границы включены»)
+            # связываются и по одному общему корню
+            need = 1 if loose and min(len(a), len(b)) <= 6 else 2
+            if common >= need and a and b:
                 score = common / min(len(a), len(b))
-                if score >= 0.3:
+                if score >= (0.15 if need == 1 else 0.3):
                     scored.append((score, other.report_id))
         for score, rid in sorted(scored, reverse=True)[:RELATED_PER_REQ]:
             picked[rid] = max(picked.get(rid, 0.0), score)
@@ -175,6 +178,8 @@ def _req_line(r: Requirement) -> str:
     meta = [f"раздел: {r.section}"] if r.section else []
     if r.page:
         meta.append(f"стр. {r.page}")
+    if "Колонки таблицы" in r.attributes:  # строка таблицы параметров (смешанный режим)
+        meta.append(f"строка таблицы, колонки: {r.attributes['Колонки таблицы']}")
     return f"[{r.report_id}]" + (f" ({'; '.join(meta)})" if meta else "") + f" {r.text}"
 
 
@@ -298,7 +303,9 @@ def check(doc: Document, seg: SegmentationResult, llm: LLMClient,
     """LLM-проверка всех требований документа (source='llm'). on_batch(i, n) — прогресс по пачкам."""
     system = (PROMPTS_DIR / "single.md").read_text(encoding="utf-8")
     context = build_context(doc, seg)
-    stems = _stem_sets(seg.requirements)
+    # смешанный режим: короткие формулировки без ID («Целое число тенге, обе границы включены») делят с
+    # требованиями части A только корни («целый/целое», «включительно/включены») — основа 4 буквы
+    stems = _stem_sets(seg.requirements, prefix=4 if seg.method == "mixed" else 5)
     stats = SingleCheckStats(requirements=len(seg.requirements))
     per_req: dict[str, list[Violation]] = {}
 
@@ -309,7 +316,8 @@ def check(doc: Document, seg: SegmentationResult, llm: LLMClient,
     def run_batch(batch: list[Requirement]) -> tuple[dict[str, list[Violation]], SingleCheckStats]:
         """Одна пачка со своими счётчиками (пачки идут параллельно, счётчики сливаются после)."""
         st = SingleCheckStats(batches=1)
-        user = build_user_prompt(context, batch, related_requirements(batch, seg.requirements, stems))
+        user = build_user_prompt(context, batch, related_requirements(batch, seg.requirements, stems,
+                                                                         loose=seg.method == "mixed"))
         validate = _missing_ids_validator(batch)
 
         data = llm.generate_json(system, user, BatchResponse, validate=validate)

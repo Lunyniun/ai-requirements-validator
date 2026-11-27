@@ -318,6 +318,7 @@ class PairFinding:
     explanation: str
     fix: str
     source: str = "llm"
+    more: list["PairFinding"] = field(default_factory=list)  # пары той же проблемы, объединённые с этой
 
     @property
     def key(self) -> tuple[str, frozenset]:
@@ -340,7 +341,7 @@ def topic_groups(seg: SegmentationResult, extra_edges: list[tuple[str, str]] = (
     """Группы требований одной темы: компоненты графа «общие значимые слова» + похожие тексты
     + пары-кандидаты из шага 6. Большие компоненты режутся по GROUP_MAX."""
     reqs = seg.requirements
-    stems = _stem_sets(reqs)
+    stems = _stem_sets(reqs, prefix=4 if seg.method == "mixed" else 5)
     parent = {r.report_id: r.report_id for r in reqs}
 
     def find(x: str) -> str:
@@ -376,7 +377,71 @@ def topic_groups(seg: SegmentationResult, extra_edges: list[tuple[str, str]] = (
             chunk = comp[i : i + GROUP_MAX]
             if len(chunk) >= 2:
                 groups.append(chunk)
+    seen = {frozenset(r.report_id for r in g) for g in groups}
+
+    def add(group: list[Requirement]) -> None:
+        key = frozenset(r.report_id for r in group)
+        if len(group) >= 2 and key not in seen:
+            seen.add(key)
+            groups.append(group)
+
+    # все пары внутри небольшого раздела — одним вызовом (Ф-3 «один push за месяц» ↔ Ф-4 «push независимо
+    # от истории»: общих слов мало, но это соседние правила одного раздела)
+    by_section: dict[str, list[Requirement]] = {}
+    for r in reqs:
+        by_section.setdefault(r.section or "", []).append(r)
+    for sec_reqs in by_section.values():
+        if len(sec_reqs) <= GROUP_MAX:
+            add(sec_reqs)
+    # критерии приёмки сверяются с функциональными требованиями (ожидаемый результат должен из них следовать)
+    acc = [r for r in reqs if _ACCEPTANCE_RE.search(fold(r.section or ""))]
+    func = [r for r in reqs if _FUNCTIONAL_RE.search(fold(r.section or ""))
+            and not _NONFUNCTIONAL_RE.search(fold(r.section or "")) and r not in acc]
+    if acc and func and len(acc) < GROUP_MAX:
+        size = GROUP_MAX - len(acc)
+        for i in range(0, len(func), size):
+            add(sorted(acc + func[i : i + size], key=lambda r: r.start))
+
+    if seg.method == "mixed":
+        # разделы без ID (спецификация API, таблицы параметров, коды ответов) редко делят слова с соседями:
+        # «REST type | GET» и «Сохранение порога», «200 или 201» и «200. Created». Добавляем окна подряд
+        # идущих требований с перекрытием — соседние утверждения одного раздела и стык частей A/B сверяются.
+        order = sorted(reqs, key=lambda r: r.start)
+        step = max(2, GROUP_MAX * 2 // 3)
+        for i in range(0, max(1, len(order) - GROUP_MAX + step), step):
+            win = order[i : i + GROUP_MAX]
+            key = frozenset(r.report_id for r in win)
+            if len(win) >= 2 and key not in seen:
+                seen.add(key)
+                groups.append(win)
     return groups
+
+
+_ACCEPTANCE_RE = re.compile(r"приемк|acceptance")
+_FUNCTIONAL_RE = re.compile(r"функциональн|functional")
+_NONFUNCTIONAL_RE = re.compile(r"нефункциональн|non-?functional")
+
+ACCEPTANCE_HINT = (
+    "\n\nВ группе есть строки критериев приёмки (исходные условия | действие | ожидаемый результат). Сверь "
+    "каждую с функциональными требованиями группы: если ожидаемый результат не следует из требований или "
+    "противоречит им (другой месяц/период, другая сумма, push там, где его быть не должно), — это противоречие "
+    "между строкой критерия и требованием."
+)
+
+MIXED_PAIRS_HINT = (
+    "\n\nЧасть требований — из разделов без ID, в т.ч. спецификации API (строки таблиц параметров, коды "
+    "ответов, логика метода). Сверь также: тип запроса и URL с назначением метода (чтение/сохранение); коды "
+    "ответов между собой (какой код успешный, 200 или 201, какой код для чужого ресурса — 403 или 404) и с "
+    "примерами тел; поля, форматы и типы ответа с параметрами запроса и требованиями к данным; диапазоны и "
+    "единицы (тенге/тиыны) с функциональными требованиями; критерии приёмки с функциональными требованиями."
+)
+
+
+def _where(r: Requirement) -> str:
+    where = r.section or "—"
+    if "Колонки таблицы" in r.attributes:
+        where += f"; строка таблицы, колонки: {r.attributes['Колонки таблицы']}"
+    return where
 
 
 def _partners_from_single(single: list[Violation], ids: set[str]) -> list[tuple[Violation, list[str]]]:
@@ -427,8 +492,12 @@ def find_pairs(doc: Document, seg: SegmentationResult, llm: Optional[LLMClient],
                                                      _clean(p.get("fix_suggestion") or "")))
                 return items, bad
 
-            lines = "\n".join(f"[{r.report_id}] ({r.section or '—'}) {r.text}" for r in group)
+            lines = "\n".join(f"[{r.report_id}] ({_where(r)}) {r.text}" for r in group)
             user = f"{context}\n\nГруппа требований одной темы ({len(group)}):\n{lines}"
+            if seg.method == "mixed":
+                user += MIXED_PAIRS_HINT
+            if any(_ACCEPTANCE_RE.search(fold(r.section or "")) for r in group):
+                user += ACCEPTANCE_HINT
             what = f"Набор/противоречия {group[0].report_id}…{group[-1].report_id}"
             return _ask(llm, stats, system, user, _GroupResponse, process, key=lambda x: x.key, what=what)
 
@@ -451,7 +520,7 @@ def find_pairs(doc: Document, seg: SegmentationResult, llm: Optional[LLMClient],
 
     order = {r.report_id: i for i, r in enumerate(seg.requirements)}
     pairs = []
-    for pf in found.values():
+    for pf in _merge_pairs(list(found.values()), stats):
         if order[pf.a] > order[pf.b]:
             pf.a, pf.b, pf.quote_a, pf.quote_b = pf.b, pf.a, pf.quote_b, pf.quote_a
         pairs.append(pf)
@@ -459,20 +528,111 @@ def find_pairs(doc: Document, seg: SegmentationResult, llm: Optional[LLMClient],
     return pairs
 
 
+_SELF_DENIAL_RE = re.compile(
+    r"(?i)это не (?:конфликт|противоречие)|не является противоречием|противоречия нет|нет противоречия"
+    r"|is not a (?:conflict|contradiction)|no contradiction"
+)
+
+
+def _quotes_overlap(q1: str, q2: str) -> bool:
+    a, b = q1.casefold(), q2.casefold()
+    return a in b or b in a or fuzz.partial_ratio(a, b) >= 90
+
+
+_SIG_RE = re.compile(r"`([^`]+)`|\b([A-Za-z_][A-Za-z_0-9]{2,}|\d{3})\b")
+_SIG_STOP = {"the", "and", "for", "rest", "type", "api", "json", "url", "curl"}
+
+
+def _signature(p: PairFinding) -> set[str]:
+    """Технические идентификаторы объяснения: поля, типы, методы, коды ответа (amount, integer, GET, 404)."""
+    out = set()
+    for tick, word in _SIG_RE.findall(p.explanation):
+        t = (tick or word).strip().lower()
+        if t and t not in _SIG_STOP:
+            out.add(t)
+    return out
+
+
+def _same_topic(p: PairFinding, o: PairFinding) -> bool:
+    """Пары с общей цитатой объединяются, только если объяснения про одно и то же (или идентификаторов нет)."""
+    if p is o:
+        return True
+    a, b = _signature(p), _signature(o)
+    return not a or not b or len(a & b) / min(len(a), len(b)) >= 0.5
+
+
+def _same_object(p: PairFinding, o: PairFinding) -> bool:
+    """Один объект (поле/параметр) и один вид конфликта: почти одинаковый набор идентификаторов и общее поле."""
+    a, b = _signature(p), _signature(o)
+    if len(a) < 2 or len(b) < 2:
+        return False
+    return len(a & b) / len(a | b) >= 0.6
+
+
+def _merge_pairs(pairs: list[PairFinding], stats: SetCheckStats) -> list[PairFinding]:
+    """1) противоречие, которое модель сама же отрицает в объяснении, — отбросить;
+    2) пара, найденная и как противоречие, и как дубликат, — оставить противоречие;
+    3) противоречия с общим требованием и той же цитатой в нём — одна проблема («GET у метода сохранения»
+       против URL, CURL и описания): одна запись со всеми требованиями и цитатами."""
+    kept = [p for p in pairs if not (p.kind == "противоречие" and p.source == "llm"
+                                     and _SELF_DENIAL_RE.search(p.explanation))]
+    contra_keys = {frozenset((p.a, p.b)) for p in kept if p.kind == "противоречие"}
+    kept = [p for p in kept if p.kind == "противоречие" or frozenset((p.a, p.b)) not in contra_keys]
+
+    # «звёзды» без транзитивности: центр — требование + цитата в нём; к центру — все пары, у которых в этом
+    # требовании та же цитата. Жадно: сначала центр с наибольшим числом пар (цепочки A–B, B–C, C–D не склеиваются).
+    rest = [p for p in kept if p.kind == "противоречие"]
+    merged: list[PairFinding] = []
+    while rest:
+        best: list[PairFinding] = [rest[0]]
+        for p in rest:
+            for rid, q in ((p.a, p.quote_a), (p.b, p.quote_b)):
+                star = [o for o in rest if ((o.a == rid and _quotes_overlap(q, o.quote_a))
+                        or (o.b == rid and _quotes_overlap(q, o.quote_b))) and _same_topic(p, o)]
+                if len(star) > len(best):
+                    best = star
+        head = best[0]
+        head.more = best[1:]
+        merged.append(head)
+        rest = [p for p in rest if not any(p is s for s in best)]
+    # один объект и один вид конфликта (тип `amount` в запросе и в ответе) — одна запись, даже без общей цитаты
+    i = 0
+    while i < len(merged):
+        j = i + 1
+        while j < len(merged):
+            if _same_object(merged[i], merged[j]):
+                merged[i].more += [merged[j], *merged[j].more]
+                del merged[j]
+            else:
+                j += 1
+        i += 1
+    dropped = len(pairs) - len(kept) + sum(len(p.more) for p in merged)
+    if dropped:
+        stats.note(f"Пары набора: объединено/отброшено повторов одной проблемы — {dropped}")
+    return merged + [p for p in kept if p.kind != "противоречие"]
+
+
 def pair_violation(pf: PairFinding, seg: SegmentationResult) -> Violation:
     idx = _req_index(seg)
-    ra, rb = idx[pf.a], idx[pf.b]
-    la, lb = requirement_location(ra), requirement_location(rb)
+    order = {r.report_id: i for i, r in enumerate(seg.requirements)}
+    occ: dict[str, str] = {}
+    for p in [pf, *pf.more]:
+        for rid, q in ((p.a, p.quote_a), (p.b, p.quote_b)):
+            occ.setdefault(rid, q)
+    rids = sorted(occ, key=order.__getitem__)
+    locs = {r: requirement_location(idx[r]) for r in rids}
+    label = {r: idx[r].doc_id if idx[r].doc_id != NO_DOC_ID else r for r in rids}
     what = "Противоречие" if pf.kind == "противоречие" else "Дублирование/пересечение"
+    names = " и ".join([", ".join(label[r] for r in rids[:-1]), label[rids[-1]]])
+    explanation = f"{what} между {names}: {pf.explanation}"
+    for p in pf.more:  # объединённые пары той же проблемы — коротко, что добавляет каждая
+        explanation += f" Также {label[p.a]} ↔ {label[p.b]}: {p.explanation}"
     return _set_violation(
-        pf.kind, pf.quote_a, f"{la} ↔ {lb}",
-        f"{what} между {ra.doc_id if ra.doc_id != NO_DOC_ID else ra.report_id} и "
-        f"{rb.doc_id if rb.doc_id != NO_DOC_ID else rb.report_id}: {pf.explanation}",
+        pf.kind, occ[rids[0]], " ↔ ".join(locs[r] for r in rids), explanation,
         pf.fix or ("Согласуйте требования: оставьте одно значение и исправьте второе требование."
                    if pf.kind == "противоречие" else "Объедините требования или удалите повтор."),
-        source=pf.source, related=[pf.a, pf.b],
-        occurrences=[Occurrence(requirement_id=pf.a, quote=pf.quote_a, location=la),
-                     Occurrence(requirement_id=pf.b, quote=pf.quote_b, location=lb)],
+        source=pf.source, related=rids,
+        occurrences=[Occurrence(requirement_id=r, quote=occ[r], location=locs[r]) for r in rids],
     )
 
 
@@ -659,6 +819,8 @@ class _CompletenessResponse(BaseModel):
 
 def _norm_status(s: str) -> str:
     v = fold(s)
+    if "not_applicable" in v or "неприменим" in v or "not applicable" in v or v.strip() in {"n/a", "na"}:
+        return "not_applicable"
     if "partial" in v or "частич" in v:
         return "partial"
     if "missing" in v or "отсутств" in v or "не покрыт" in v or v.strip() in {"нет", "no", "absent"}:
@@ -688,8 +850,9 @@ def _document_text_for_llm(doc: Document, seg: SegmentationResult) -> str:
 class AspectResult:
     id: str
     name: str
-    status: str  # covered | partial | missing
+    status: str  # covered | partial | missing | not_applicable
     missing_items: list[str] = field(default_factory=list)
+    reason: str = ""  # обоснование «неприменимо» (масштаб документа)
     violation: Optional[Violation] = None
 
 
@@ -724,7 +887,8 @@ def check_completeness(doc: Document, seg: SegmentationResult, llm: LLMClient, s
                 else:
                     bad.append(q)
             missing_items = [_clean(x) for x in a.get("missing_items", []) if _clean(x or "")]
-            items.append((a["id"].strip(), _norm_status(a["status"]), quotes, missing_items))
+            items.append((a["id"].strip(), _norm_status(a["status"]), quotes, missing_items,
+                          _clean(a.get("comment") or "")))
         return items, bad
 
     results = _ask(llm, stats, system, user, _CompletenessResponse, process, key=lambda x: x[0],
@@ -738,10 +902,14 @@ def check_completeness(doc: Document, seg: SegmentationResult, llm: LLMClient, s
     out: list[Violation] = []
     res: list[AspectResult] = []
     for a in aspects:
-        _, status, quotes, missing_items = by_id.get(a["id"], (a["id"], "missing", [], []))
-        ar = AspectResult(a["id"], a["name"], status, missing_items)
+        _, status, quotes, missing_items, comment = by_id.get(a["id"], (a["id"], "missing", [], [], ""))
+        if status == "not_applicable" and not comment:
+            stats.note(f"Полнота: аспект «{a['name']}» — «неприменимо» без обоснования, считается отсутствующим")
+            status = "missing"
+        ar = AspectResult(a["id"], a["name"], status, missing_items,
+                          reason=comment if status == "not_applicable" else "")
         res.append(ar)
-        if status == "covered":
+        if status in ("covered", "not_applicable"):  # «неприменимо» — не нарушение
             continue
         if not missing_items:
             stats.note(f"Полнота: аспект «{a['name']}» ({status}) без конкретных отсутствующих элементов — "

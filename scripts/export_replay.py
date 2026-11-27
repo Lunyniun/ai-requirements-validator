@@ -32,7 +32,10 @@ SECRET_RES = [
     re.compile(r"sk-[A-Za-z0-9_-]{16,}"),  # OpenAI/DeepSeek/OpenRouter
     re.compile(r"AIza[0-9A-Za-z_-]{30,}"),  # Google
     re.compile(r"gsk_[A-Za-z0-9]{20,}"),  # Groq
-    re.compile(r"(?i)\b(?:api[_-]?key|authorization|bearer)\b\s*[\"':=]"),
+    # слово «Authorization»/«Bearer $TOKEN» встречается в самих ТЗ (пример CURL) и в цитатах модели —
+    # секретом считаем только присвоенное значение, похожее на настоящий токен
+    re.compile(r"(?i)\bbearer\s+[A-Za-z0-9._~+/-]{20,}=*"),
+    re.compile(r"(?i)\bapi[_-]?key\b\s*[\"':=]\s*[\"']?[A-Za-z0-9._-]{20,}"),
 ]
 
 

@@ -35,7 +35,8 @@ SEVERITY_RU = {"critical": "критично", "major": "существенно"
 SEVERITY_ICON = {"critical": "🔴", "major": "🟠", "minor": "🟡"}
 STATUS_ICON = {"ok": "✅", "warn": "⚠️", "fail": "❌"}
 STATUS_RU = {"ok": "нет замечаний", "warn": "есть замечания (major/minor)", "fail": "есть критичные дефекты"}
-ASPECT_RU = {"covered": "✅ покрыт", "partial": "⚠️ частично", "missing": "❌ отсутствует"}
+ASPECT_RU = {"covered": "✅ покрыт", "partial": "⚠️ частично", "missing": "❌ отсутствует",
+             "not_applicable": "◻️ неприменимо"}
 SOURCE_RU = {"rule": "правило", "llm": "LLM", "rule+llm": "правило + LLM"}
 PAIR_CRITERIA = {"противоречие", "дублирование", "несогласованность терминологии"}
 
@@ -277,7 +278,8 @@ def passport(res: AnalysisResult) -> list[tuple[str, str]]:
         ("Отброшено неподтверждённых цитат", str(res.dropped_quotes)),
         ("Метод разбиения", {"regex": "по идентификаторам в документе", "table": "по таблице требований",
                              "llm": "LLM (ID в документе нет)",
-                             "modal": "по модальным глаголам (без LLM)"}[res.seg.method]),
+                             "modal": "по модальным глаголам (без LLM)",
+                             "mixed": "по идентификаторам + LLM для разделов без ID"}[res.seg.method]),
         ("Время работы", f"{res.duration_s:.1f} с"),
     ]
 
@@ -388,7 +390,7 @@ def to_json(res: AnalysisResult) -> dict[str, Any]:
         "requirement_violations": [v.model_dump(mode="json") for v in res.req_violations],
         "set_violations": [v.model_dump(mode="json") for v in res.set_violations],
         "completeness": [{"id": a.id, "name": a.name, "status": a.status, "missing_items": a.missing_items,
-                          "violation": a.violation.id if a.violation else None} for a in res.aspects],
+                          "not_applicable_reason": a.reason or None, "violation": a.violation.id if a.violation else None} for a in res.aspects],
         "summary": {
             "requirements": summary.total, "without_issues": summary.ok, "with_issues": summary.with_issues,
             "with_critical": summary.with_critical, "unique_violations": len(summary.unique),

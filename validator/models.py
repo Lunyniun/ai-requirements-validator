@@ -11,7 +11,7 @@ from .criteria import Criterion
 
 Severity = Literal["critical", "major", "minor"]
 Source = Literal["rule", "llm", "rule+llm"]
-SegmentMethod = Literal["regex", "table", "llm", "modal"]
+SegmentMethod = Literal["regex", "table", "llm", "modal", "mixed"]
 
 NO_DOC_ID = "—"
 

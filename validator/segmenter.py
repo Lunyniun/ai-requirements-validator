@@ -3,10 +3,12 @@
 1. Regex: строки с ID (FR-01, REQ-001, NFR-1, ТТ-3, УТ-1) или с многоуровневой нумерацией
    (3.2.1) и модальным глаголом. Многострочные требования собираются до следующего ID,
    заголовка, пункта списка или пустой строки (в PDF пустых строк нет).
-2. Если требований с явными ID меньше MIN_REGEX_REQS — LLM-сегментация: модель возвращает
+2. Смешанный режим (есть ID, но ≥ MIXED_MIN_TOTAL символов текста в разделах без ID — нефункциональные,
+   интеграция, спецификация API, таблицы параметров, критерии приёмки): эти разделы размечает LLM, R-xxx.
+3. Если требований с явными ID меньше MIN_REGEX_REQS — LLM-сегментация: модель возвращает
    дословные цитаты, каждая ищется в тексте (quote_verify.locate); ненайденные отбрасываются.
    Без LLM — запасной вариант: абзацы/пункты с формулировками «должен/может/shall/must».
-3. Требованиям без ID документа присваиваются R-001, R-002…, doc_id = «—».
+4. Требованиям без ID документа присваиваются R-001, R-002…, doc_id = «—».
 
 Таблицы требований (строки «a | b | c» из DOCX/PDF или Markdown-таблицы): если в заголовке таблицы есть
 колонка требования («Требование», «Описание», «Requirement»…), каждая строка — одно требование;
@@ -56,6 +58,27 @@ _TABLE_ID_COL_RE = re.compile(
     r"^(?:№|#|n|no\.?|nr\.?|id|ид|идентификатор\w*|номер|код|№\s*п/?п|п/?п|ref\.?|req\.?\s*id|номер требования)$"
 )
 _TABLE_SEP_RE = re.compile(r"^\|?\s*:?-{2,}:?\s*(?:\|\s*:?-{2,}:?\s*)*\|?$")
+# таблица параметров API/полей (Parameter | Format | Mandatory | Description | DB field) — не таблица требований:
+# «Description» в ней — описание поля; строки уходят в смешанный режим как текст
+_PARAM_COL_RE = re.compile(
+    r"^(?:parameter|param|параметр\w*|поле|field|name|имя|format|формат|type|тип|size|размер|длина|length"
+    r"|mandatory|required|обязательн\w*|db field|поле бд|logic|логика|default|по умолчанию)$"
+)
+_WEAK_REQ_COL_RE = re.compile(r"^(?:description|описание)$")
+
+# разделы без ID, которые смешанный режим не отправляет в LLM (служебные, не требования)
+_SKIP_SECTION_RE = re.compile(
+    r"глоссари|термин|определени|сокращени|аббревиатур|назначение документа|область (?:применени|действи)"
+    r"|введени|нормативн\w* ссылк|ссылки|аудитори|допущени|история изменени|ревью|согласующ|согласовани"
+    r"|содержани|оглавлени|glossary|definition|abbreviation|acronym|introduction|purpose|scope|references"
+    r"|audience|assumption|revision|approval|table of contents"
+)
+MIXED_MIN_CHARS = 40  # раздел без ID короче — не отправляем (подпись, «заполняются тестировщиками»)
+MIXED_MIN_TOTAL = 500  # смешанный режим — только если текста без ID набралось не меньше
+
+
+def _fold(s: str) -> str:
+    return s.lower().replace("ё", "е").strip(" *_.:")
 
 
 def _table_cells(line: str) -> list[str]:
@@ -233,10 +256,12 @@ def _scan(doc: Document) -> tuple[list[Section], list[_Block], list[_Block]]:
 
 def _header_columns(cells: list[str]) -> Optional[tuple[int, Optional[int]]]:
     """(колонка требования, колонка ID) для строки-заголовка таблицы требований или None."""
-    folded = [c.lower().replace("ё", "е").strip(" *_.:") for c in cells]
+    folded = [_fold(c.strip("`")) for c in cells]
     req = next((i for i, c in enumerate(folded) if _TABLE_REQ_COL_RE.search(c)), None)
     if req is None or len(cells) < 2:
         return None
+    if _WEAK_REQ_COL_RE.match(folded[req]) and sum(bool(_PARAM_COL_RE.match(c)) for c in folded) >= 2:
+        return None  # таблица параметров, а не требований
     ident = next((i for i, c in enumerate(folded) if i != req and _TABLE_ID_COL_RE.match(c)), None)
     return req, ident
 
@@ -292,6 +317,34 @@ def _table_requirements(raw_lines: list[str], starts: list[int]) -> dict[int, _B
             out[i] = _Block(start=start, end=start + len(cells[req_col]), lines=[cells[req_col]],
                             doc_id=doc_id or None, table=True, attributes=attrs)
     return out
+
+
+def _section_bodies(doc: Document, sections: list[Section]) -> list[tuple[Optional[Section], int, int]]:
+    """Собственный текст каждого раздела (от строки заголовка до следующего заголовка любого уровня)."""
+    out: list[tuple[Optional[Section], int, int]] = []
+    first = sections[0].start if sections else len(doc.text)
+    if first > 0:
+        out.append((None, 0, first))
+    for i, s in enumerate(sections):
+        a = doc.text.find("\n", s.start)
+        a = len(doc.text) if a < 0 else a + 1
+        b = sections[i + 1].start if i + 1 < len(sections) else len(doc.text)
+        out.append((s, min(a, b), b))
+    return out
+
+
+def _section_path(sections: list[Section], offset: int) -> Optional[str]:
+    """«Часть B. REST API › Параметры запроса › Query-параметры» — раздел с родительскими."""
+    i = bisect.bisect_right([s.start for s in sections], offset) - 1
+    if i < 0:
+        return None
+    top = min(s.level for s in sections)
+    title_only = sum(s.level == top for s in sections) == 1  # единственный заголовок верхнего уровня — название
+    path = [sections[i]]
+    for s in reversed(sections[:i]):
+        if s.level < path[0].level and not (title_only and s.level == top):
+            path.insert(0, s)
+    return " › ".join(s.label for s in path)
 
 
 def _section_at(sections: list[Section], offset: int) -> Optional[str]:
@@ -398,6 +451,12 @@ def segment(doc: Document, llm: Optional[LLMClient] = None) -> SegmentationResul
             req.attributes = b.attributes
             reqs.append(req)
         method = "table" if any(b.table for b in id_blocks) else "regex"
+        if llm is not None:
+            extra, w = _segment_mixed(doc, sections, id_blocks, llm, first=n_noid + 1)
+            warnings += w
+            if extra:
+                reqs = sorted(reqs + extra, key=lambda r: r.start)
+                method = "mixed"
         return SegmentationResult(requirements=reqs, sections=sections, method=method, warnings=warnings)
 
     if llm is not None:
@@ -415,6 +474,107 @@ def segment(doc: Document, llm: Optional[LLMClient] = None) -> SegmentationResul
         for i, b in enumerate(blocks, start=1)
     ]
     return SegmentationResult(requirements=reqs, sections=sections, method="modal", warnings=warnings)
+
+
+def _mixed_candidates(
+    doc: Document, sections: list[Section], id_blocks: list["_Block"]
+) -> list[tuple[Section, int, int]]:
+    """Разделы без требований с ID, где может быть нормативный текст (не служебные, не пустые)."""
+    out = []
+    for sec, a, b in _section_bodies(doc, sections):
+        if sec is None or any(a <= x.start < b for x in id_blocks):
+            continue
+        if _SKIP_SECTION_RE.search(_fold(sec.title)) or len(doc.text[a:b].strip()) < MIXED_MIN_CHARS:
+            continue
+        out.append((sec, a, b))
+    if sum(len(doc.text[a:b].strip()) for _, a, b in out) < MIXED_MIN_TOTAL:
+        return []  # почти всё с ID, остаток — вводные абзацы: смешанный режим не нужен
+    return out
+
+
+def _table_context(doc: Document, pos: int) -> Optional[tuple[int, int, str]]:
+    """Строка таблицы, в которой лежит pos: (начало, конец строки, заголовок таблицы) или None."""
+    ls = doc.text.rfind("\n", 0, pos) + 1
+    le = doc.text.find("\n", pos)
+    le = len(doc.text) if le < 0 else le
+    if not _is_table_line(doc.text[ls:le]) or _TABLE_SEP_RE.match(doc.text[ls:le].strip()):
+        return None
+    head = ls
+    while head > 0:  # вверх до первой строки таблицы
+        prev = doc.text.rfind("\n", 0, head - 1) + 1
+        if not doc.text[prev : head - 1].strip() or not _is_table_line(doc.text[prev : head - 1]):
+            break
+        head = prev
+    he = doc.text.find("\n", head)
+    header = " | ".join(_clean(c.strip("`")) for c in _table_cells(doc.text[head:he]))
+    return ls, le, header
+
+
+def _segment_mixed(
+    doc: Document, sections: list[Section], id_blocks: list["_Block"], llm: LLMClient, first: int = 1
+) -> tuple[list[Requirement], list[str]]:
+    """Смешанный режим: требования с ID уже есть, разделы без ID (нефункциональные, интеграция, спецификация
+    API, таблицы параметров, критерии приёмки…) размечает LLM. Цитаты проверяются по тексту своего раздела."""
+    cands = _mixed_candidates(doc, sections, id_blocks)
+    if not cands:
+        return [], []
+    system = (PROMPTS_DIR / "segment_system.md").read_text(encoding="utf-8") + "\n\n" + \
+        (PROMPTS_DIR / "segment_mixed.md").read_text(encoding="utf-8")
+    chunks: list[list[tuple[Section, int, int]]] = []
+    for c in cands:  # разделы подряд, кусок ≤ LLM_CHUNK_CHARS
+        if chunks and sum(b - a for _, a, b in chunks[-1]) + (c[2] - c[1]) <= LLM_CHUNK_CHARS:
+            chunks[-1].append(c)
+        else:
+            chunks.append([c])
+
+    def ask(chunk: list[tuple[Section, int, int]]) -> dict:
+        parts = [f"### Раздел: {_section_path(sections, a)}\n{doc.text[a:b].strip()}" for _, a, b in chunk]
+        user = (f"Документ «{doc.name}». Требования с ID уже выделены. Ниже — только разделы без ID:\n<<<\n"
+                + "\n\n".join(parts) + "\n>>>")
+        return llm.generate_json(system, user, _SegResponse)
+
+    warnings: list[str] = []
+    spans: list[tuple[int, int]] = []
+    for chunk, resp in zip(chunks, llm.map(ask, chunks)):
+        for item in resp["requirements"]:
+            span = next((s for _, a, b in chunk if (s := locate(item["quote"], doc.text, a, b))), None)
+            if span is None:
+                warnings.append(f"LLM-цитата (смешанный режим) не найдена в разделах без ID, отброшена: "
+                                f"«{item['quote'][:100]}»")
+                continue
+            tbl = _table_context(doc, span[0])
+            if tbl:  # строка таблицы — целиком
+                span = (tbl[0], tbl[1])
+            else:
+                end = span[1]
+                while end < len(doc.text) and doc.text[end] in ".;":
+                    end += 1
+                span = (span[0], end)
+            if any(s[0] < span[1] and span[0] < s[1] for s in spans):
+                continue  # уже есть (та же строка таблицы или пересечение)
+            spans.append(span)
+
+    reqs: list[Requirement] = []
+    for i, (s, e) in enumerate(sorted(spans), start=first):
+        tbl = _table_context(doc, s)
+        text = _clean(doc.text[s:e])
+        attrs: dict[str, str] = {}
+        m = None if tbl else _BULLET_RE.match(doc.text[s:e])
+        if m:  # маркер списка («1.», «*») — не часть формулировки
+            s += m.end()
+            text = _clean(doc.text[s:e])
+        if tbl:
+            cells = _table_cells(doc.text[s:e])
+            text = " | ".join(_clean(c) for c in cells)
+            k = doc.text.find(text, s, e)
+            if k >= 0:  # позиция — точно по тексту строки (без крайних «|»)
+                s, e = k, k + len(text)
+            attrs = {"Колонки таблицы": tbl[2], "Строка таблицы": _clean(cells[0].strip("`")) if cells else ""}
+        req = _make_req(doc, sections, f"R-{i:03d}", NO_DOC_ID, s, e, text)
+        req.section = _section_path(sections, s)
+        req.attributes = attrs
+        reqs.append(req)
+    return reqs, warnings
 
 
 def _make_req(
