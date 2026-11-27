@@ -1,0 +1,19 @@
+{
+  "provider": "openai_compat",
+  "model": "deepseek-flash",
+  "prompt_tokens": 1534,
+  "completion_tokens": 219,
+  "data": {
+    "contradictions": [
+      {
+        "req_a": "[R-026]",
+        "quote_a": "`enabled` | integer | 1 знак | Да | 0 или 1 | Признак включения | `enabled`",
+        "req_b": "[R-032]",
+        "quote_b": "`enabled` | string | «0» или «1» | Признак включения | `enabled`",
+        "explanation": "Один и тот же параметр `enabled` в запросе описан как integer (0 или 1), а в ответе — как string («0» или «1»). Форматы/типы несовместимы, если предполагается симметричный обмен значением.",
+        "fix_suggestion": "Привести тип к единому: либо integer 0/1 в запросе и ответе, либо string «0»/«1» в обоих местах; согласовать с требованиями к данным."
+      }
+    ],
+    "duplicates": []
+  }
+}

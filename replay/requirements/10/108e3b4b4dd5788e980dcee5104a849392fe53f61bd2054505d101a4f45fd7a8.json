@@ -1,0 +1,53 @@
+{
+  "provider": "openai_compat",
+  "model": "deepseek-flash",
+  "prompt_tokens": 3970,
+  "completion_tokens": 293,
+  "data": {
+    "results": [
+      {
+        "req_id": "R-039",
+        "status": "OK",
+        "violations": []
+      },
+      {
+        "req_id": "R-040",
+        "status": "OK",
+        "violations": []
+      },
+      {
+        "req_id": "R-041",
+        "status": "OK",
+        "violations": []
+      },
+      {
+        "req_id": "R-042",
+        "status": "OK",
+        "violations": []
+      },
+      {
+        "req_id": "R-043",
+        "status": "DEFECTS",
+        "violations": [
+          {
+            "criterion": "противоречие",
+            "severity": "critical",
+            "quote": "Для чужой карты возвращается 404",
+            "explanation": "Требование размещено в разделе статуса 403, но предписывает возвращать 404 для чужой карты, что конфликтует с назначением самого статуса 403 (Forbidden) в этом же разделе.",
+            "fix_suggestion": "Для чужой карты возвращается статус 404 с телом {\"message\":\"Карта не найдена\"}; статус 403 в этом методе не используется."
+          }
+        ]
+      },
+      {
+        "req_id": "R-044",
+        "status": "OK",
+        "violations": []
+      },
+      {
+        "req_id": "R-045",
+        "status": "OK",
+        "violations": []
+      }
+    ]
+  }
+}

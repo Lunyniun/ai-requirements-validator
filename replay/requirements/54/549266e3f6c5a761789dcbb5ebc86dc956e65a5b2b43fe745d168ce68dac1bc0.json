@@ -1,0 +1,27 @@
+{
+  "provider": "openai_compat",
+  "model": "deepseek-flash",
+  "prompt_tokens": 1657,
+  "completion_tokens": 331,
+  "data": {
+    "contradictions": [
+      {
+        "req_a": "[R-010]",
+        "quote_a": "Сохранение порога. Функциональные требования: чтение порога",
+        "req_b": "[R-011]",
+        "quote_b": "REST type | GET",
+        "explanation": "Метод описан как сохранение порога (saveLimit), но REST type указан GET, а CURL использует -G с передачей данных в query — GET не предназначен для сохранения/изменения данных, что противоречит назначению метода.",
+        "fix_suggestion": "Определить назначение метода однозначно: если это сохранение порога — использовать POST/PUT с телом запроса; если чтение — переименовать URL и убрать параметры сохранения."
+      },
+      {
+        "req_a": "[R-013]",
+        "quote_a": "Dev: `/alerts/saveLimit` . Prod: —",
+        "req_b": "[R-014]",
+        "quote_b": "curl -G \"$BASE/alerts/saveLimit\"",
+        "explanation": "URL метода называется saveLimit (сохранение), тогда как R-010 описывает функциональность как «чтение порога»; имя эндпоинта и назначение расходятся.",
+        "fix_suggestion": "Привести имя эндпоинта в соответствие с назначением: для чтения — например /alerts/getLimit, для сохранения — /alerts/saveLimit с методом POST/PUT."
+      }
+    ],
+    "duplicates": []
+  }
+}

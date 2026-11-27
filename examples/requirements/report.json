@@ -1,0 +1,2780 @@
+{
+  "passport": {
+    "document": "requirements.md",
+    "path": "input\\requirements.md",
+    "format": "md",
+    "size_bytes": 13705,
+    "pages": null,
+    "sha256": "8c2b35d617f1629bef0871ec058658b51b2dc093b75eadb3cb59487f4e7da6b5",
+    "run_at": "2026-11-27T16:15:07.715795+06:00",
+    "provider": "openai_compat",
+    "requested_model": "deepseek-chat",
+    "temperature": 0,
+    "models_seen": [],
+    "agent_version": "v1.0",
+    "duration_s": 0.63,
+    "llm": {
+      "calls": 0,
+      "cache_hits": 32,
+      "retries": 0,
+      "prompt_tokens": 0,
+      "completion_tokens": 0,
+      "models_seen": [],
+      "cached_models": [
+        "deepseek-flash"
+      ],
+      "total_tokens": 0
+    },
+    "dropped_quotes": 0,
+    "segmentation_method": "mixed"
+  },
+  "sections": [
+    {
+      "number": "",
+      "title": "Уведомление о расходах по карте",
+      "heading": "Уведомление о расходах по карте",
+      "level": 1,
+      "page": null,
+      "start": 0
+    },
+    {
+      "number": "",
+      "title": "Часть A. Новый функционал",
+      "heading": "Часть A. Новый функционал",
+      "level": 2,
+      "page": null,
+      "start": 214
+    },
+    {
+      "number": "",
+      "title": "Общие сведения",
+      "heading": "Общие сведения",
+      "level": 3,
+      "page": null,
+      "start": 244
+    },
+    {
+      "number": "",
+      "title": "Цели",
+      "heading": "Цели",
+      "level": 3,
+      "page": null,
+      "start": 768
+    },
+    {
+      "number": "",
+      "title": "Архитектура решения",
+      "heading": "Архитектура решения",
+      "level": 3,
+      "page": null,
+      "start": 857
+    },
+    {
+      "number": "",
+      "title": "Дизайн процесса UI",
+      "heading": "Дизайн процесса UI",
+      "level": 3,
+      "page": null,
+      "start": 974
+    },
+    {
+      "number": "",
+      "title": "Требования к изменениям",
+      "heading": "Требования к изменениям",
+      "level": 3,
+      "page": null,
+      "start": 1163
+    },
+    {
+      "number": "",
+      "title": "BPMN схема процесса",
+      "heading": "BPMN схема процесса",
+      "level": 4,
+      "page": null,
+      "start": 1192
+    },
+    {
+      "number": "",
+      "title": "Функциональные требования",
+      "heading": "Функциональные требования",
+      "level": 4,
+      "page": null,
+      "start": 1320
+    },
+    {
+      "number": "",
+      "title": "Sequence Diagram",
+      "heading": "Sequence Diagram",
+      "level": 3,
+      "page": null,
+      "start": 2030
+    },
+    {
+      "number": "",
+      "title": "Нефункциональные требования",
+      "heading": "Нефункциональные требования",
+      "level": 3,
+      "page": null,
+      "start": 2245
+    },
+    {
+      "number": "",
+      "title": "Требования к данным",
+      "heading": "Требования к данным",
+      "level": 3,
+      "page": null,
+      "start": 2353
+    },
+    {
+      "number": "",
+      "title": "Требования к интеграции",
+      "heading": "Требования к интеграции",
+      "level": 3,
+      "page": null,
+      "start": 2496
+    },
+    {
+      "number": "",
+      "title": "Требования к тестированию",
+      "heading": "Требования к тестированию",
+      "level": 3,
+      "page": null,
+      "start": 2706
+    },
+    {
+      "number": "",
+      "title": "Тестирование требований",
+      "heading": "Тестирование требований",
+      "level": 4,
+      "page": null,
+      "start": 2737
+    },
+    {
+      "number": "",
+      "title": "Критерии приемки",
+      "heading": "Критерии приемки",
+      "level": 3,
+      "page": null,
+      "start": 2794
+    },
+    {
+      "number": "",
+      "title": "Ревью требований",
+      "heading": "Ревью требований",
+      "level": 3,
+      "page": null,
+      "start": 3193
+    },
+    {
+      "number": "",
+      "title": "Блок согласующих",
+      "heading": "Блок согласующих",
+      "level": 3,
+      "page": null,
+      "start": 5159
+    },
+    {
+      "number": "",
+      "title": "Часть B. REST API",
+      "heading": "Часть B. REST API",
+      "level": 2,
+      "page": null,
+      "start": 5267
+    },
+    {
+      "number": "",
+      "title": "Общие параметры",
+      "heading": "Общие параметры",
+      "level": 3,
+      "page": null,
+      "start": 5363
+    },
+    {
+      "number": "",
+      "title": "Логика работы метода",
+      "heading": "Логика работы метода",
+      "level": 3,
+      "page": null,
+      "start": 6008
+    },
+    {
+      "number": "",
+      "title": "Особые правила",
+      "heading": "Особые правила",
+      "level": 3,
+      "page": null,
+      "start": 6274
+    },
+    {
+      "number": "",
+      "title": "Схема",
+      "heading": "Схема",
+      "level": 3,
+      "page": null,
+      "start": 6445
+    },
+    {
+      "number": "",
+      "title": "Параметры запроса",
+      "heading": "Параметры запроса",
+      "level": 3,
+      "page": null,
+      "start": 6552
+    },
+    {
+      "number": "",
+      "title": "Path-параметры",
+      "heading": "Path-параметры",
+      "level": 4,
+      "page": null,
+      "start": 6575
+    },
+    {
+      "number": "",
+      "title": "Query-параметры",
+      "heading": "Query-параметры",
+      "level": 4,
+      "page": null,
+      "start": 6613
+    },
+    {
+      "number": "",
+      "title": "Request body",
+      "heading": "Request body",
+      "level": 4,
+      "page": null,
+      "start": 7011
+    },
+    {
+      "number": "",
+      "title": "Ответ",
+      "heading": "Ответ",
+      "level": 3,
+      "page": null,
+      "start": 7095
+    },
+    {
+      "number": "",
+      "title": "Статусы",
+      "heading": "Статусы",
+      "level": 3,
+      "page": null,
+      "start": 7535
+    },
+    {
+      "number": "",
+      "title": "200. Successful — Created",
+      "heading": "200. Successful — Created",
+      "level": 4,
+      "page": null,
+      "start": 7671
+    },
+    {
+      "number": "",
+      "title": "400. Unsuccessful — Bad request",
+      "heading": "400. Unsuccessful — Bad request",
+      "level": 4,
+      "page": null,
+      "start": 8039
+    },
+    {
+      "number": "",
+      "title": "401. Unsuccessful — Unauthorized",
+      "heading": "401. Unsuccessful — Unauthorized",
+      "level": 4,
+      "page": null,
+      "start": 8123
+    },
+    {
+      "number": "",
+      "title": "403. Unsuccessful — Forbidden",
+      "heading": "403. Unsuccessful — Forbidden",
+      "level": 4,
+      "page": null,
+      "start": 8203
+    },
+    {
+      "number": "",
+      "title": "500. Unsuccessful — Internal server error",
+      "heading": "500. Unsuccessful — Internal server error",
+      "level": 4,
+      "page": null,
+      "start": 8357
+    }
+  ],
+  "requirements": [
+    {
+      "report_id": "R-001",
+      "doc_id": "—",
+      "section": "Часть A. Новый функционал › Дизайн процесса UI",
+      "page": null,
+      "text": "Карты → Расходы → Уведомления. На экране видны переключатель, поле «Порог, ₸», сумма за месяц и кнопка «Сохранить». При ошибке ввода сообщение появляется под полем.",
+      "start": 997,
+      "end": 1161,
+      "attributes": {},
+      "status": "fail"
+    },
+    {
+      "report_id": "R-002",
+      "doc_id": "—",
+      "section": "Часть A. Новый функционал › Требования к изменениям › BPMN схема процесса",
+      "page": null,
+      "text": "Проведение покупки → пересчёт расходов → проверка порога → при достижении отправка push → завершение.",
+      "start": 1217,
+      "end": 1318,
+      "attributes": {},
+      "status": "fail"
+    },
+    {
+      "report_id": "Ф-1",
+      "doc_id": "Ф-1",
+      "section": "Функциональные требования",
+      "page": null,
+      "text": "Держатель активной карты KZT задаёт целый порог от 1 000 до 1 000 000 ₸ включительно. По умолчанию уведомление выключено.",
+      "start": 1351,
+      "end": 1483,
+      "attributes": {},
+      "status": "warn"
+    },
+    {
+      "report_id": "Ф-2",
+      "doc_id": "Ф-2",
+      "section": "Функциональные требования",
+      "page": null,
+      "text": "Месяц определяется по дате совершения покупки в Алматы. В расходы входят проведённые покупки. Возврат уменьшает расходы месяца исходной покупки. Переводы и снятие наличных исключаются.",
+      "start": 1484,
+      "end": 1679,
+      "attributes": {},
+      "status": "fail"
+    },
+    {
+      "report_id": "Ф-3",
+      "doc_id": "Ф-3",
+      "section": "Функциональные требования",
+      "page": null,
+      "text": "Когда расходы переходят от суммы ниже порога к сумме, равной порогу или выше, клиент получает push. На карту приходится максимум один такой push за календарный месяц.",
+      "start": 1680,
+      "end": 1857,
+      "attributes": {},
+      "status": "warn"
+    },
+    {
+      "report_id": "Ф-4",
+      "doc_id": "Ф-4",
+      "section": "Функциональные требования",
+      "page": null,
+      "text": "При изменении порога накопленная сумма сохраняется. Если она ниже нового порога, следующее достижение вызывает push независимо от истории предыдущей настройки.",
+      "start": 1858,
+      "end": 2028,
+      "attributes": {},
+      "status": "warn"
+    },
+    {
+      "report_id": "R-003",
+      "doc_id": "—",
+      "section": "Часть A. Новый функционал › Sequence Diagram",
+      "page": null,
+      "text": "Процессинг → сервис расходов: проведена покупка. Сервис расходов → настройки: получить порог карты. Сервис расходов → push: передать последние четыре цифры карты и сумму при достижении порога.",
+      "start": 2051,
+      "end": 2243,
+      "attributes": {},
+      "status": "fail"
+    },
+    {
+      "report_id": "R-004",
+      "doc_id": "—",
+      "section": "Часть A. Новый функционал › Нефункциональные требования",
+      "page": null,
+      "text": "Сервис передаёт push на отправку в течение минуты после получения события.",
+      "start": 2277,
+      "end": 2351,
+      "attributes": {},
+      "status": "warn"
+    },
+    {
+      "report_id": "R-005",
+      "doc_id": "—",
+      "section": "Часть A. Новый функционал › Требования к данным",
+      "page": null,
+      "text": "Хранить идентификатор карты, месяц, идентификатор операции, сумму покупки в тиынах, признак отправки и порог в тенге.",
+      "start": 2377,
+      "end": 2494,
+      "attributes": {},
+      "status": "warn"
+    },
+    {
+      "report_id": "R-006",
+      "doc_id": "—",
+      "section": "Часть A. Новый функционал › Требования к интеграции",
+      "page": null,
+      "text": "Приложение читает и сохраняет настройки через дочерний документ «Уведомление о расходах по карте — REST API». Повторная доставка одного события процессинга сохраняет исходный итог.",
+      "start": 2524,
+      "end": 2704,
+      "attributes": {},
+      "status": "warn"
+    },
+    {
+      "report_id": "R-007",
+      "doc_id": "—",
+      "section": "Часть A. Новый функционал › Критерии приемки",
+      "page": null,
+      "text": "Расходы 48 500 ₸, порог 50 000 ₸ | Провести покупку на 1 500 ₸ | Итог 50 000 ₸ и один push",
+      "start": 2895,
+      "end": 2985,
+      "attributes": {
+        "Колонки таблицы": "Исходные условия | Действие | Ожидаемый результат",
+        "Строка таблицы": "Расходы 48 500 ₸, порог 50 000 ₸"
+      },
+      "status": "warn"
+    },
+    {
+      "report_id": "R-008",
+      "doc_id": "—",
+      "section": "Часть A. Новый функционал › Критерии приемки",
+      "page": null,
+      "text": "Покупка 31 января в 23:58 на 4 000 ₸ | Провести 1 февраля в 00:03 по Алматы | Февральский счётчик вырос на 4 000 ₸",
+      "start": 2990,
+      "end": 3104,
+      "attributes": {
+        "Колонки таблицы": "Исходные условия | Действие | Ожидаемый результат",
+        "Строка таблицы": "Покупка 31 января в 23:58 на 4 000 ₸"
+      },
+      "status": "fail"
+    },
+    {
+      "report_id": "R-009",
+      "doc_id": "—",
+      "section": "Часть A. Новый функционал › Критерии приемки",
+      "page": null,
+      "text": "Расходы 19 900 ₸, порог 20 000 ₸ | Перевести 500 ₸ | Счётчик показывает 19 900 ₸",
+      "start": 3109,
+      "end": 3189,
+      "attributes": {
+        "Колонки таблицы": "Исходные условия | Действие | Ожидаемый результат",
+        "Строка таблицы": "Расходы 19 900 ₸, порог 20 000 ₸"
+      },
+      "status": "warn"
+    },
+    {
+      "report_id": "R-010",
+      "doc_id": "—",
+      "section": "Часть B. REST API › Общие параметры",
+      "page": null,
+      "text": "Description | Сохранение порога. Функциональные требования: чтение порога",
+      "start": 5420,
+      "end": 5501,
+      "attributes": {
+        "Колонки таблицы": "Поле | Значение",
+        "Строка таблицы": "Description"
+      },
+      "status": "fail"
+    },
+    {
+      "report_id": "R-011",
+      "doc_id": "—",
+      "section": "Часть B. REST API › Общие параметры",
+      "page": null,
+      "text": "REST type | GET",
+      "start": 5502,
+      "end": 5525,
+      "attributes": {
+        "Колонки таблицы": "Поле | Значение",
+        "Строка таблицы": "REST type"
+      },
+      "status": "fail"
+    },
+    {
+      "report_id": "R-012",
+      "doc_id": "—",
+      "section": "Часть B. REST API › Общие параметры",
+      "page": null,
+      "text": "Authorization | Bearer, сессия владельца карты",
+      "start": 5526,
+      "end": 5580,
+      "attributes": {
+        "Колонки таблицы": "Поле | Значение",
+        "Строка таблицы": "Authorization"
+      },
+      "status": "warn"
+    },
+    {
+      "report_id": "R-013",
+      "doc_id": "—",
+      "section": "Часть B. REST API › Общие параметры",
+      "page": null,
+      "text": "Request URL | Dev: `/alerts/saveLimit` . Prod: —",
+      "start": 5649,
+      "end": 5705,
+      "attributes": {
+        "Колонки таблицы": "Поле | Значение",
+        "Строка таблицы": "Request URL"
+      },
+      "status": "fail"
+    },
+    {
+      "report_id": "R-014",
+      "doc_id": "—",
+      "section": "Часть B. REST API › Общие параметры",
+      "page": null,
+      "text": "CURL | `curl -G \"$BASE/alerts/saveLimit\" -H \"Authorization: Bearer $TOKEN\" --data 'cardId=demo-42&amount=50000&enabled=1'`",
+      "start": 5706,
+      "end": 5836,
+      "attributes": {
+        "Колонки таблицы": "Поле | Значение",
+        "Строка таблицы": "CURL"
+      },
+      "status": "fail"
+    },
+    {
+      "report_id": "R-015",
+      "doc_id": "—",
+      "section": "Часть B. REST API › Логика работы метода",
+      "page": null,
+      "text": "Проверить пользовательскую сессию.",
+      "start": 6036,
+      "end": 6070,
+      "attributes": {},
+      "status": "fail"
+    },
+    {
+      "report_id": "R-016",
+      "doc_id": "—",
+      "section": "Часть B. REST API › Логика работы метода",
+      "page": null,
+      "text": "Проверить принадлежность карты клиенту.",
+      "start": 6074,
+      "end": 6113,
+      "attributes": {},
+      "status": "fail"
+    },
+    {
+      "report_id": "R-017",
+      "doc_id": "—",
+      "section": "Часть B. REST API › Логика работы метода",
+      "page": null,
+      "text": "Проверить сумму и переключатель.",
+      "start": 6117,
+      "end": 6149,
+      "attributes": {},
+      "status": "fail"
+    },
+    {
+      "report_id": "R-018",
+      "doc_id": "—",
+      "section": "Часть B. REST API › Логика работы метода",
+      "page": null,
+      "text": "Заменить настройку и вернуть результат сохранения.",
+      "start": 6153,
+      "end": 6203,
+      "attributes": {},
+      "status": "fail"
+    },
+    {
+      "report_id": "R-019",
+      "doc_id": "—",
+      "section": "Часть B. REST API › Логика работы метода",
+      "page": null,
+      "text": "При отклонении суммы вернуть прежнее состояние и результат ERROR.",
+      "start": 6207,
+      "end": 6272,
+      "attributes": {},
+      "status": "fail"
+    },
+    {
+      "report_id": "R-020",
+      "doc_id": "—",
+      "section": "Часть B. REST API › Особые правила",
+      "page": null,
+      "text": "Целое число тенге, обе границы включены.",
+      "start": 6296,
+      "end": 6336,
+      "attributes": {},
+      "status": "fail"
+    },
+    {
+      "report_id": "R-021",
+      "doc_id": "—",
+      "section": "Часть B. REST API › Особые правила",
+      "page": null,
+      "text": "Повторное сохранение заменяет действующую настройку.",
+      "start": 6340,
+      "end": 6392,
+      "attributes": {},
+      "status": "warn"
+    },
+    {
+      "report_id": "R-022",
+      "doc_id": "—",
+      "section": "Часть B. REST API › Особые правила",
+      "page": null,
+      "text": "Изменение порога сохраняет накопленные расходы.",
+      "start": 6396,
+      "end": 6443,
+      "attributes": {},
+      "status": "warn"
+    },
+    {
+      "report_id": "R-023",
+      "doc_id": "—",
+      "section": "Часть B. REST API › Схема",
+      "page": null,
+      "text": "Приложение → AlertsController → хранилище настроек → AlertsController → приложение.",
+      "start": 6463,
+      "end": 6546,
+      "attributes": {},
+      "status": "warn"
+    },
+    {
+      "report_id": "R-024",
+      "doc_id": "—",
+      "section": "Часть B. REST API › Параметры запроса › Query-параметры",
+      "page": null,
+      "text": "`cardId` | string | 1–64 | Да | Карта клиента | Идентификатор карты | `card_id`",
+      "start": 6763,
+      "end": 6842,
+      "attributes": {
+        "Колонки таблицы": "Parameter | Format | Size | Mandatory | Logic | Description | DB field",
+        "Строка таблицы": "cardId"
+      },
+      "status": "warn"
+    },
+    {
+      "report_id": "R-025",
+      "doc_id": "—",
+      "section": "Часть B. REST API › Параметры запроса › Query-параметры",
+      "page": null,
+      "text": "`amount` | integer | 32 bit | Да | 1 000–1 000 000 | Порог в тенге | `limit_kzt`",
+      "start": 6847,
+      "end": 6927,
+      "attributes": {
+        "Колонки таблицы": "Parameter | Format | Size | Mandatory | Logic | Description | DB field",
+        "Строка таблицы": "amount"
+      },
+      "status": "fail"
+    },
+    {
+      "report_id": "R-026",
+      "doc_id": "—",
+      "section": "Часть B. REST API › Параметры запроса › Query-параметры",
+      "page": null,
+      "text": "`enabled` | integer | 1 знак | Да | 0 или 1 | Признак включения | `enabled`",
+      "start": 6932,
+      "end": 7007,
+      "attributes": {
+        "Колонки таблицы": "Parameter | Format | Size | Mandatory | Logic | Description | DB field",
+        "Строка таблицы": "enabled"
+      },
+      "status": "fail"
+    },
+    {
+      "report_id": "R-027",
+      "doc_id": "—",
+      "section": "Часть B. REST API › Параметры запроса › Request body",
+      "page": null,
+      "text": "Content-Type: `application/json`",
+      "start": 7031,
+      "end": 7067,
+      "attributes": {},
+      "status": "ok"
+    },
+    {
+      "report_id": "R-028",
+      "doc_id": "—",
+      "section": "Часть B. REST API › Параметры запроса › Request body",
+      "page": null,
+      "text": "Тело не используется.",
+      "start": 7072,
+      "end": 7093,
+      "attributes": {},
+      "status": "ok"
+    },
+    {
+      "report_id": "R-029",
+      "doc_id": "—",
+      "section": "Часть B. REST API › Ответ",
+      "page": null,
+      "text": "Если результат 200 или 201 — успешный. Если результат 400, 401 и далее — неуспешный.",
+      "start": 7105,
+      "end": 7189,
+      "attributes": {},
+      "status": "fail"
+    },
+    {
+      "report_id": "R-030",
+      "doc_id": "—",
+      "section": "Часть B. REST API › Ответ",
+      "page": null,
+      "text": "`result` | string | OK / ERROR | Исход сохранения | —",
+      "start": 7286,
+      "end": 7339,
+      "attributes": {
+        "Колонки таблицы": "Parameter | Format | Logic | Description | DB field",
+        "Строка таблицы": "result"
+      },
+      "status": "fail"
+    },
+    {
+      "report_id": "R-031",
+      "doc_id": "—",
+      "section": "Часть B. REST API › Ответ",
+      "page": null,
+      "text": "`amount` | string | При успехе | Порог в тенге | `limit_kzt`",
+      "start": 7344,
+      "end": 7404,
+      "attributes": {
+        "Колонки таблицы": "Parameter | Format | Logic | Description | DB field",
+        "Строка таблицы": "amount"
+      },
+      "status": "fail"
+    },
+    {
+      "report_id": "R-032",
+      "doc_id": "—",
+      "section": "Часть B. REST API › Ответ",
+      "page": null,
+      "text": "`enabled` | string | «0» или «1» | Признак включения | `enabled`",
+      "start": 7409,
+      "end": 7473,
+      "attributes": {
+        "Колонки таблицы": "Parameter | Format | Logic | Description | DB field",
+        "Строка таблицы": "enabled"
+      },
+      "status": "fail"
+    },
+    {
+      "report_id": "R-033",
+      "doc_id": "—",
+      "section": "Часть B. REST API › Ответ",
+      "page": null,
+      "text": "`message` | string | При ошибке | Описание ошибки | —",
+      "start": 7478,
+      "end": 7531,
+      "attributes": {
+        "Колонки таблицы": "Parameter | Format | Logic | Description | DB field",
+        "Строка таблицы": "message"
+      },
+      "status": "fail"
+    },
+    {
+      "report_id": "R-034",
+      "doc_id": "—",
+      "section": "Часть B. REST API › Статусы",
+      "page": null,
+      "text": "200. Ответ в случае успешного выполнения метода.",
+      "start": 7550,
+      "end": 7600,
+      "attributes": {},
+      "status": "fail"
+    },
+    {
+      "report_id": "R-035",
+      "doc_id": "—",
+      "section": "Часть B. REST API › Статусы",
+      "page": null,
+      "text": "400. Ответ в случае, если параметры запроса заполнены неверно.",
+      "start": 7605,
+      "end": 7669,
+      "attributes": {},
+      "status": "fail"
+    },
+    {
+      "report_id": "R-036",
+      "doc_id": "—",
+      "section": "Часть B. REST API › Статусы › 200. Successful — Created",
+      "page": null,
+      "text": "```json {\"result\":\"OK\",\"amount\":\"50000\",\"enabled\":\"1\"} ```",
+      "start": 7702,
+      "end": 7760,
+      "attributes": {},
+      "status": "fail"
+    },
+    {
+      "report_id": "R-037",
+      "doc_id": "—",
+      "section": "Часть B. REST API › Статусы › 200. Successful — Created",
+      "page": null,
+      "text": "```json {\"result\":\"ERROR\",\"message\":\"Проверьте сумму\"} ```",
+      "start": 7765,
+      "end": 7823,
+      "attributes": {},
+      "status": "fail"
+    },
+    {
+      "report_id": "R-038",
+      "doc_id": "—",
+      "section": "Часть B. REST API › Статусы › 200. Successful — Created",
+      "page": null,
+      "text": "401. Ответ в случае, если запрос выполнен без необходимой авторизации.",
+      "start": 7827,
+      "end": 7899,
+      "attributes": {},
+      "status": "warn"
+    },
+    {
+      "report_id": "R-039",
+      "doc_id": "—",
+      "section": "Часть B. REST API › Статусы › 200. Successful — Created",
+      "page": null,
+      "text": "403. Ответ в случае, если на указанный ресурс доступ запрещен.",
+      "start": 7904,
+      "end": 7968,
+      "attributes": {},
+      "status": "fail"
+    },
+    {
+      "report_id": "R-040",
+      "doc_id": "—",
+      "section": "Часть B. REST API › Статусы › 200. Successful — Created",
+      "page": null,
+      "text": "500. Ответ в случае, если произошла внутренняя ошибка сервера.",
+      "start": 7973,
+      "end": 8037,
+      "attributes": {},
+      "status": "ok"
+    },
+    {
+      "report_id": "R-041",
+      "doc_id": "—",
+      "section": "Часть B. REST API › Статусы › 400. Unsuccessful — Bad request",
+      "page": null,
+      "text": "```json {\"message\":\"Некорректный запрос\"} ```",
+      "start": 8076,
+      "end": 8121,
+      "attributes": {},
+      "status": "ok"
+    },
+    {
+      "report_id": "R-042",
+      "doc_id": "—",
+      "section": "Часть B. REST API › Статусы › 401. Unsuccessful — Unauthorized",
+      "page": null,
+      "text": "```json {\"message\":\"Требуется вход\"} ```",
+      "start": 8161,
+      "end": 8201,
+      "attributes": {},
+      "status": "warn"
+    },
+    {
+      "report_id": "R-043",
+      "doc_id": "—",
+      "section": "Часть B. REST API › Статусы › 403. Unsuccessful — Forbidden",
+      "page": null,
+      "text": "Для чужой карты возвращается 404, как и для отсутствующей карты.",
+      "start": 8238,
+      "end": 8302,
+      "attributes": {},
+      "status": "fail"
+    },
+    {
+      "report_id": "R-044",
+      "doc_id": "—",
+      "section": "Часть B. REST API › Статусы › 403. Unsuccessful — Forbidden",
+      "page": null,
+      "text": "```json {\"message\":\"Карта не найдена\"} ```",
+      "start": 8313,
+      "end": 8355,
+      "attributes": {},
+      "status": "warn"
+    },
+    {
+      "report_id": "R-045",
+      "doc_id": "—",
+      "section": "Часть B. REST API › Статусы › 500. Unsuccessful — Internal server error",
+      "page": null,
+      "text": "```json {\"message\":\"Ошибка сервиса\"} ```",
+      "start": 8404,
+      "end": 8444,
+      "attributes": {},
+      "status": "ok"
+    }
+  ],
+  "requirement_violations": [
+    {
+      "id": null,
+      "requirement_id": "R-001",
+      "criterion": "неполнота",
+      "standard_ref": "ISO/IEC/IEEE 29148:2018 п.5.2.5 (Complete); IEEE 830-1998 п.4.3.3",
+      "severity": "critical",
+      "quote": "При ошибке ввода сообщение появляется под полем",
+      "location": "R-001, раздел «Часть A. Новый функционал › Дизайн процесса UI»",
+      "explanation": "Не указано, какие значения считаются ошибкой ввода и какой текст сообщения выводится, поэтому нельзя реализовать и проверить поведение.",
+      "fix_suggestion": "R-001.3: При вводе порога вне диапазона 1 000–1 000 000 ₸ или нецелого значения под полем «Порог, ₸» отображается сообщение «[укажите текст]», сохранение блокируется.",
+      "source": "llm",
+      "see_also": null,
+      "related_requirement_ids": [],
+      "occurrences": [],
+      "aspect": null
+    },
+    {
+      "id": null,
+      "requirement_id": "R-001",
+      "criterion": "неатомарность",
+      "standard_ref": "ISO/IEC/IEEE 29148:2018 п.5.2.5 (Singular)",
+      "severity": "major",
+      "quote": "На экране видны переключатель, поле «Порог, ₸», сумма за месяц и кнопка «Сохранить",
+      "location": "R-001, раздел «Часть A. Новый функционал › Дизайн процесса UI»",
+      "explanation": "В одном требовании смешаны навигация к экрану, состав элементов экрана и поведение при ошибке ввода — это независимо проверяемые функции.",
+      "fix_suggestion": "R-001.1: Переход к экрану настроек уведомлений осуществляется по пути Карты → Расходы → Уведомления. R-001.2: На экране отображаются переключатель уведомлений, поле «Порог, ₸», сумма расходов за месяц и кнопка «Сохранить». R-001.3: При ошибке ввода сообщение об ошибке отображается под соответствующим полем.",
+      "source": "llm",
+      "see_also": null,
+      "related_requirement_ids": [],
+      "occurrences": [],
+      "aspect": null
+    },
+    {
+      "id": null,
+      "requirement_id": "R-002",
+      "criterion": "неполнота",
+      "standard_ref": "ISO/IEC/IEEE 29148:2018 п.5.2.5 (Complete); IEEE 830-1998 п.4.3.3",
+      "severity": "critical",
+      "quote": "проверка порога → при достижении отправка push",
+      "location": "R-002, раздел «Часть A. Новый функционал › Требования к изменениям › BPMN схема процесса»",
+      "explanation": "Не определено, что значит «при достижении» (равенство или превышение), и не задано поведение, если порог не достигнут; по шагам нельзя однозначно реализовать процесс.",
+      "fix_suggestion": "Процесс: проведение покупки → пересчёт расходов месяца → если расходы стали равны порогу или превысили его и push за этот месяц ещё не отправлялся, отправить push → завершение; иначе завершение без push.",
+      "source": "llm",
+      "see_also": null,
+      "related_requirement_ids": [],
+      "occurrences": [],
+      "aspect": null
+    },
+    {
+      "id": null,
+      "requirement_id": "Ф-1",
+      "criterion": "неатомарность",
+      "standard_ref": "ISO/IEC/IEEE 29148:2018 п.5.2.5 (Singular)",
+      "severity": "major",
+      "quote": "задаёт целый порог от 1 000 до 1 000 000 ₸ включительно",
+      "location": "Ф-1, раздел «Функциональные требования»",
+      "explanation": "В одном требовании объединены правило задания порога и значение по умолчанию для уведомления — это независимо проверяемые функции.",
+      "fix_suggestion": "Ф-1.1: Держатель активной карты KZT задаёт целый порог от 1 000 до 1 000 000 ₸ включительно. Ф-1.2: По умолчанию уведомление о расходах выключено.",
+      "source": "llm",
+      "see_also": null,
+      "related_requirement_ids": [],
+      "occurrences": [],
+      "aspect": null
+    },
+    {
+      "id": null,
+      "requirement_id": "Ф-2",
+      "criterion": "неатомарность",
+      "standard_ref": "ISO/IEC/IEEE 29148:2018 п.5.2.5 (Singular)",
+      "severity": "major",
+      "quote": "Возврат уменьшает расходы месяца исходной покупки",
+      "location": "Ф-2, раздел «Функциональные требования»",
+      "explanation": "Требование содержит четыре независимых правила (определение месяца, состав расходов, обработка возврата, исключения), каждое проверяется отдельно.",
+      "fix_suggestion": "Ф-2.1: Месяц расхода определяется по дате совершения покупки в часовом поясе Алматы. Ф-2.2: В расходы включаются только проведённые покупки. Ф-2.3: Возврат уменьшает расходы месяца исходной покупки. Ф-2.4: Переводы и снятие наличных в расходы не включаются.",
+      "source": "llm",
+      "see_also": null,
+      "related_requirement_ids": [],
+      "occurrences": [],
+      "aspect": null
+    },
+    {
+      "id": null,
+      "requirement_id": "Ф-3",
+      "criterion": "неатомарность",
+      "standard_ref": "ISO/IEC/IEEE 29148:2018 п.5.2.5 (Singular)",
+      "severity": "major",
+      "quote": "клиент получает push",
+      "location": "Ф-3, раздел «Функциональные требования»",
+      "explanation": "Условие отправки push и ограничение «максимум один push за месяц» — независимые проверяемые правила.",
+      "fix_suggestion": "Ф-3.1: Когда расходы переходят от суммы ниже порога к сумме, равной порогу или выше, клиент получает push. Ф-3.2: На карту приходится максимум один такой push за календарный месяц.",
+      "source": "llm",
+      "see_also": null,
+      "related_requirement_ids": [],
+      "occurrences": [],
+      "aspect": null
+    },
+    {
+      "id": null,
+      "requirement_id": "Ф-4",
+      "criterion": "неатомарность",
+      "standard_ref": "ISO/IEC/IEEE 29148:2018 п.5.2.5 (Singular)",
+      "severity": "major",
+      "quote": "Если она ниже нового порога, следующее достижение вызывает push",
+      "location": "Ф-4, раздел «Функциональные требования»",
+      "explanation": "Сохранение накопленной суммы при смене порога и правило повторного срабатывания push — независимые проверяемые функции.",
+      "fix_suggestion": "Ф-4.1: При изменении порога накопленная сумма расходов сохраняется. Ф-4.2: Если накопленная сумма ниже нового порога, следующее достижение порога вызывает push независимо от истории предыдущей настройки.",
+      "source": "llm",
+      "see_also": null,
+      "related_requirement_ids": [],
+      "occurrences": [],
+      "aspect": null
+    },
+    {
+      "id": null,
+      "requirement_id": "R-003",
+      "criterion": "неполнота",
+      "standard_ref": "ISO/IEC/IEEE 29148:2018 п.5.2.5 (Complete); IEEE 830-1998 п.4.3.3",
+      "severity": "critical",
+      "quote": "передать последние четыре цифры карты и сумму при достижении порога",
+      "location": "R-003, раздел «Часть A. Новый функционал › Sequence Diagram»",
+      "explanation": "Не указано, какую именно сумму передавать (расходы за месяц или сумму покупки) и что делать, если порог не достигнут; сообщение нельзя однозначно реализовать.",
+      "fix_suggestion": "Сервис расходов → push: при достижении порога передать последние четыре цифры карты и сумму расходов за текущий месяц; если порог не достигнут, сообщение в push не отправляется.",
+      "source": "llm",
+      "see_also": null,
+      "related_requirement_ids": [],
+      "occurrences": [],
+      "aspect": null
+    },
+    {
+      "id": null,
+      "requirement_id": "R-006",
+      "criterion": "неатомарность",
+      "standard_ref": "ISO/IEC/IEEE 29148:2018 п.5.2.5 (Singular)",
+      "severity": "major",
+      "quote": "Приложение читает и сохраняет настройки через дочерний документ",
+      "location": "R-006, раздел «Часть A. Новый функционал › Требования к интеграции»",
+      "explanation": "В одном требовании объединены две независимые функции — чтение настроек и их сохранение, каждая проверяется отдельно.",
+      "fix_suggestion": "REQ-006.1: Приложение должно читать настройки порога через метод REST API, описанный в документе «Уведомление о расходах по карте — REST API». REQ-006.2: Приложение должно сохранять настройки порога через метод REST API, описанный в документе «Уведомление о расходах по карте — REST API».",
+      "source": "llm",
+      "see_also": null,
+      "related_requirement_ids": [],
+      "occurrences": [],
+      "aspect": null
+    },
+    {
+      "id": null,
+      "requirement_id": "R-006",
+      "criterion": "неатомарность",
+      "standard_ref": "ISO/IEC/IEEE 29148:2018 п.5.2.5 (Singular)",
+      "severity": "major",
+      "quote": "Повторная доставка одного события процессинга сохраняет исходный итог",
+      "location": "R-006, раздел «Часть A. Новый функционал › Требования к интеграции»",
+      "explanation": "Идемпотентность обработки событий — отдельная функция с собственной проверкой, не связанная с чтением/сохранением настроек.",
+      "fix_suggestion": "REQ-006.3: При повторной доставке одного и того же события процессинга сервис расходов должен сохранять ранее рассчитанный итог без повторного увеличения расходов.",
+      "source": "llm",
+      "see_also": null,
+      "related_requirement_ids": [],
+      "occurrences": [],
+      "aspect": null
+    },
+    {
+      "id": null,
+      "requirement_id": "R-008",
+      "criterion": "неоднозначность",
+      "standard_ref": "ISO/IEC/IEEE 29148:2018 п.5.2.5 (Unambiguous); IEEE 830-1998 п.4.3.2",
+      "severity": "major",
+      "quote": "Провести 1 февраля в 00:03 по Алматы",
+      "location": "R-008, раздел «Часть A. Новый функционал › Критерии приемки»",
+      "explanation": "Не указано, что именно проводится 1 февраля (покупка, возврат, перевод) и на какую сумму, поэтому ожидаемый результат «вырос на 4 000 ₸» невозможно однозначно сопоставить с действием.",
+      "fix_suggestion": "Покупка 31 января в 23:58 по Алматы на 4 000 ₸ | Провести покупку 1 февраля в 00:03 по Алматы на [сумму] ₸ | Февральский счётчик вырос на [сумму] ₸, январский счётчик не изменился",
+      "source": "llm",
+      "see_also": null,
+      "related_requirement_ids": [],
+      "occurrences": [],
+      "aspect": null
+    },
+    {
+      "id": null,
+      "requirement_id": "R-010",
+      "criterion": "неполнота",
+      "standard_ref": "ISO/IEC/IEEE 29148:2018 п.5.2.5 (Complete); IEEE 830-1998 п.4.3.3",
+      "severity": "critical",
+      "quote": "Сохранение порога. Функциональные требования: чтение порога",
+      "location": "R-010, раздел «Часть B. REST API › Общие параметры»",
+      "explanation": "Строка таблицы не задаёт ни самого требования к сохранению порога, ни его параметров (формат, ограничения, поведение при повторном сохранении) — реализовать и проверить нечего.",
+      "fix_suggestion": "Метод должен сохранять порог карты в тенге целым числом в диапазоне 1 000–1 000 000 и при повторном вызове заменять действующее значение порога.",
+      "source": "llm",
+      "see_also": null,
+      "related_requirement_ids": [],
+      "occurrences": [],
+      "aspect": null
+    },
+    {
+      "id": null,
+      "requirement_id": "R-013",
+      "criterion": "неполнота",
+      "standard_ref": "ISO/IEC/IEEE 29148:2018 п.5.2.5 (Complete); IEEE 830-1998 п.4.3.3",
+      "severity": "critical",
+      "quote": "Prod: —",
+      "location": "R-013, раздел «Часть B. REST API › Общие параметры»",
+      "explanation": "Для продуктивного окружения URL не задан (прочерк), поэтому неизвестно, по какому адресу вызывать метод в проде.",
+      "fix_suggestion": "Request URL | Dev: `/alerts/saveLimit`. Prod: `[https://<prod-host>/alerts/saveLimit]`",
+      "source": "llm",
+      "see_also": null,
+      "related_requirement_ids": [],
+      "occurrences": [],
+      "aspect": null
+    },
+    {
+      "id": null,
+      "requirement_id": "R-015",
+      "criterion": "неполнота",
+      "standard_ref": "ISO/IEC/IEEE 29148:2018 п.5.2.5 (Complete); IEEE 830-1998 п.4.3.3",
+      "severity": "critical",
+      "quote": "Проверить пользовательскую сессию",
+      "location": "R-015, раздел «Часть B. REST API › Логика работы метода»",
+      "explanation": "Не указано, что делать при отсутствии или недействительности сессии: какой статус и тело ответа вернуть, прерывается ли обработка.",
+      "fix_suggestion": "Если сессия отсутствует или недействительна, метод возвращает статус 401 с телом `{\"result\":\"ERROR\",\"message\":\"[Unauthorized]\"}` и не изменяет настройки.",
+      "source": "llm",
+      "see_also": null,
+      "related_requirement_ids": [],
+      "occurrences": [],
+      "aspect": null
+    },
+    {
+      "id": null,
+      "requirement_id": "R-016",
+      "criterion": "неполнота",
+      "standard_ref": "ISO/IEC/IEEE 29148:2018 п.5.2.5 (Complete); IEEE 830-1998 п.4.3.3",
+      "severity": "critical",
+      "quote": "Проверить принадлежность карты клиенту",
+      "location": "R-016, раздел «Часть B. REST API › Логика работы метода»",
+      "explanation": "Не задана ожидаемая реакция при несовпадении: статус, тело ответа и факт отсутствия изменений.",
+      "fix_suggestion": "Если карта не принадлежит клиенту сессии, метод возвращает статус 403 с телом `{\"result\":\"ERROR\",\"message\":\"[Forbidden]\"}` и не изменяет настройки.",
+      "source": "llm",
+      "see_also": null,
+      "related_requirement_ids": [],
+      "occurrences": [],
+      "aspect": null
+    },
+    {
+      "id": null,
+      "requirement_id": "R-017",
+      "criterion": "неполнота",
+      "standard_ref": "ISO/IEC/IEEE 29148:2018 п.5.2.5 (Complete); IEEE 830-1998 п.4.3.3",
+      "severity": "critical",
+      "quote": "Проверить сумму и переключатель",
+      "location": "R-017, раздел «Часть B. REST API › Логика работы метода»",
+      "explanation": "Не указаны допустимые значения суммы и переключателя, правила валидации и реакция на невалидные данные (статус, тело ответа).",
+      "fix_suggestion": "Если `amount` не является целым числом в диапазоне [1–100000000] или `enabled` не равен 0 или 1, метод возвращает статус 400 с телом `{\"result\":\"ERROR\",\"message\":\"Проверьте сумму\"}` и не изменяет настройки.",
+      "source": "llm",
+      "see_also": null,
+      "related_requirement_ids": [],
+      "occurrences": [],
+      "aspect": null
+    },
+    {
+      "id": null,
+      "requirement_id": "R-018",
+      "criterion": "неполнота",
+      "standard_ref": "ISO/IEC/IEEE 29148:2018 п.5.2.5 (Complete); IEEE 830-1998 п.4.3.3",
+      "severity": "critical",
+      "quote": "Заменить настройку и вернуть результат сохранения",
+      "location": "R-018, раздел «Часть B. REST API › Логика работы метода»",
+      "explanation": "Не указано, что именно входит в «результат сохранения» (какие поля, в каком формате) и что делать, если настройки нет. Без этого нельзя реализовать ответ и построить проверку.",
+      "fix_suggestion": "Сохранить настройку уведомления для карты `cardId` и вернуть в ответе поля `enabled` и `threshold` с сохранёнными значениями и `result` = \"OK\".",
+      "source": "llm",
+      "see_also": null,
+      "related_requirement_ids": [],
+      "occurrences": [],
+      "aspect": null
+    },
+    {
+      "id": null,
+      "requirement_id": "R-018",
+      "criterion": "неатомарность",
+      "standard_ref": "ISO/IEC/IEEE 29148:2018 п.5.2.5 (Singular)",
+      "severity": "major",
+      "quote": "Заменить настройку и вернуть результат сохранения",
+      "location": "R-018, раздел «Часть B. REST API › Логика работы метода»",
+      "explanation": "Сохранение настройки и формирование ответа — две независимо проверяемые функции.",
+      "fix_suggestion": "R-018.1: Сохранить настройку уведомления для карты `cardId`. R-018.2: Вернуть в ответе сохранённые значения `enabled` и `threshold` и `result` = \"OK\".",
+      "source": "llm",
+      "see_also": null,
+      "related_requirement_ids": [],
+      "occurrences": [],
+      "aspect": null
+    },
+    {
+      "id": null,
+      "requirement_id": "R-019",
+      "criterion": "неполнота",
+      "standard_ref": "ISO/IEC/IEEE 29148:2018 п.5.2.5 (Complete); IEEE 830-1998 п.4.3.3",
+      "severity": "critical",
+      "quote": "При отклонении суммы вернуть прежнее состояние и результат ERROR",
+      "location": "R-019, раздел «Часть B. REST API › Логика работы метода»",
+      "explanation": "Не определено, какие значения суммы считаются недопустимыми (границы, тип) и в каком виде возвращается ERROR (код, тело, сообщение). Реализовать и проверить невозможно.",
+      "fix_suggestion": "Если сумма не является целым числом в диапазоне [min]–[max] тенге, не изменять сохранённую настройку и вернуть ответ с `result` = \"ERROR\" и `message` = \"Проверьте сумму\".",
+      "source": "llm",
+      "see_also": null,
+      "related_requirement_ids": [],
+      "occurrences": [],
+      "aspect": null
+    },
+    {
+      "id": null,
+      "requirement_id": "R-020",
+      "criterion": "неполнота",
+      "standard_ref": "ISO/IEC/IEEE 29148:2018 п.5.2.5 (Complete); IEEE 830-1998 п.4.3.3",
+      "severity": "critical",
+      "quote": "Целое число тенге, обе границы включены",
+      "location": "R-020, раздел «Часть B. REST API › Особые правила»",
+      "explanation": "Не заданы сами границы допустимого значения суммы — без них нельзя валидировать ввод и построить тесты на граничные значения.",
+      "fix_suggestion": "Сумма порога — целое число тенге в диапазоне от [min] до [max] включительно.",
+      "source": "llm",
+      "see_also": null,
+      "related_requirement_ids": [],
+      "occurrences": [],
+      "aspect": null
+    },
+    {
+      "id": null,
+      "requirement_id": "R-023",
+      "criterion": "несоответствие оформления",
+      "standard_ref": "ISO/IEC/IEEE 29148:2018 п.5.2.5 (Conforming)",
+      "severity": "minor",
+      "quote": "Приложение → AlertsController → хранилище настроек → AlertsController → приложение",
+      "location": "R-023, раздел «Часть B. REST API › Схема»",
+      "explanation": "Это описание потока вызовов, а не требование: нет субъекта и обязательства, непонятно, какое свойство системы требуется обеспечить.",
+      "fix_suggestion": "Приложение должно получать и сохранять настройки уведомлений только через метод AlertsController, который читает и записывает данные в хранилище настроек.",
+      "source": "llm",
+      "see_also": null,
+      "related_requirement_ids": [],
+      "occurrences": [],
+      "aspect": null
+    },
+    {
+      "id": null,
+      "requirement_id": "R-029",
+      "criterion": "непроверяемость",
+      "standard_ref": "ISO/IEC/IEEE 29148:2018 п.5.2.5 (Verifiable); IEEE 830-1998 п.4.3.6",
+      "severity": "critical",
+      "quote": "Если результат 400, 401 и далее — неуспешный",
+      "location": "R-029, раздел «Часть B. REST API › Ответ»",
+      "explanation": "Из-за открытого перечня «и далее» нельзя построить тест с однозначным ожидаемым результатом для каждого статуса.",
+      "fix_suggestion": "Ответ считается успешным при HTTP-статусе 200 или 201; ответ считается неуспешным при HTTP-статусе 400, 401, 403 или 500.",
+      "source": "llm",
+      "see_also": null,
+      "related_requirement_ids": [],
+      "occurrences": [],
+      "aspect": null
+    },
+    {
+      "id": null,
+      "requirement_id": "R-029",
+      "criterion": "неоднозначность",
+      "standard_ref": "ISO/IEC/IEEE 29148:2018 п.5.2.5 (Unambiguous); IEEE 830-1998 п.4.3.2",
+      "severity": "major",
+      "quote": "Если результат 400, 401 и далее — неуспешный",
+      "location": "R-029, раздел «Часть B. REST API › Ответ»",
+      "explanation": "«и далее» не задаёт закрытый перечень статусов, поэтому неясно, какие именно коды считать неуспешными (например, 3xx, 5xx).",
+      "fix_suggestion": "Ответ считается успешным при HTTP-статусе 200 или 201; ответ считается неуспешным при HTTP-статусе 400, 401, 403 или 500.",
+      "source": "llm",
+      "see_also": null,
+      "related_requirement_ids": [],
+      "occurrences": [],
+      "aspect": null
+    },
+    {
+      "id": null,
+      "requirement_id": "R-031",
+      "criterion": "неполнота",
+      "standard_ref": "ISO/IEC/IEEE 29148:2018 п.5.2.5 (Complete); IEEE 830-1998 п.4.3.3",
+      "severity": "critical",
+      "quote": "`amount` | string | При успехе | Порог в тенге",
+      "location": "R-031, раздел «Часть B. REST API › Ответ»",
+      "explanation": "Не задано, что возвращается в поле `amount` при неуспешном ответе (отсутствует поле, null, пустая строка) — реализовать и проверить поведение нельзя.",
+      "fix_suggestion": "Поле `amount` (string) возвращается только при успешном ответе и содержит порог в тенге; при неуспешном ответе поле `amount` в теле ответа отсутствует.",
+      "source": "llm",
+      "see_also": null,
+      "related_requirement_ids": [],
+      "occurrences": [],
+      "aspect": null
+    },
+    {
+      "id": null,
+      "requirement_id": "R-032",
+      "criterion": "противоречие",
+      "standard_ref": "ISO/IEC/IEEE 29148:2018 п.5.2.6 (Consistent); IEEE 830-1998 п.4.3.4",
+      "severity": "critical",
+      "quote": "`enabled` | string | «0» или «1",
+      "location": "R-032, раздел «Часть B. REST API › Ответ»",
+      "explanation": "См. противоречие S-07. В ответе поле enabled описано как string, а в запросе (R-026) то же поле — integer; разные типы одного поля конфликтуют и не дают однозначно реализовать сериализацию.",
+      "fix_suggestion": "`enabled` | integer | 0 или 1 | Признак включения | `enabled`",
+      "source": "llm",
+      "see_also": "S-07",
+      "related_requirement_ids": [],
+      "occurrences": [],
+      "aspect": null
+    },
+    {
+      "id": null,
+      "requirement_id": "R-033",
+      "criterion": "неполнота",
+      "standard_ref": "ISO/IEC/IEEE 29148:2018 п.5.2.5 (Complete); IEEE 830-1998 п.4.3.3",
+      "severity": "critical",
+      "quote": "`message` | string | При ошибке | Описание ошибки",
+      "location": "R-033, раздел «Часть B. REST API › Ответ»",
+      "explanation": "Не задано, в каких случаях поле присутствует и что именно содержит (набор сообщений, формат), поэтому нельзя ни реализовать, ни проверить ответ.",
+      "fix_suggestion": "`message` | string | Присутствует только при `result` = \"ERROR\" | Текст ошибки из фиксированного перечня: [\"Проверьте сумму\", \"Карта не найдена\", \"Ошибка сервиса\"] | —",
+      "source": "llm",
+      "see_also": null,
+      "related_requirement_ids": [],
+      "occurrences": [],
+      "aspect": null
+    },
+    {
+      "id": null,
+      "requirement_id": "R-034",
+      "criterion": "неполнота",
+      "standard_ref": "ISO/IEC/IEEE 29148:2018 п.5.2.5 (Complete); IEEE 830-1998 п.4.3.3",
+      "severity": "critical",
+      "quote": "200. Ответ в случае успешного выполнения метода",
+      "location": "R-034, раздел «Часть B. REST API › Статусы»",
+      "explanation": "Не определено, что считается «успешным выполнением» и какое тело ответа возвращается, поэтому нельзя построить проверку.",
+      "fix_suggestion": "200 — метод выполнен успешно: порог сохранён; тело ответа: {\"result\":\"OK\",\"amount\":\"<сумма>\",\"enabled\":\"<0|1>\"}.",
+      "source": "llm",
+      "see_also": null,
+      "related_requirement_ids": [],
+      "occurrences": [],
+      "aspect": null
+    },
+    {
+      "id": null,
+      "requirement_id": "R-035",
+      "criterion": "непроверяемость",
+      "standard_ref": "ISO/IEC/IEEE 29148:2018 п.5.2.5 (Verifiable); IEEE 830-1998 п.4.3.6",
+      "severity": "critical",
+      "quote": "если параметры запроса заполнены неверно",
+      "location": "R-035, раздел «Часть B. REST API › Статусы»",
+      "explanation": "Без перечня невалидных случаев нельзя составить тест с ожидаемым результатом.",
+      "fix_suggestion": "400 — если хотя бы один параметр запроса не прошёл валидацию: отсутствует обязательный параметр, `amount` не целое или вне диапазона 1 000–1 000 000, `enabled` не равен 0 или 1; тело: {\"message\":\"<текст ошибки>\"}.",
+      "source": "llm",
+      "see_also": null,
+      "related_requirement_ids": [],
+      "occurrences": [],
+      "aspect": null
+    },
+    {
+      "id": null,
+      "requirement_id": "R-035",
+      "criterion": "неоднозначность",
+      "standard_ref": "ISO/IEC/IEEE 29148:2018 п.5.2.5 (Unambiguous); IEEE 830-1998 п.4.3.2",
+      "severity": "major",
+      "quote": "если параметры запроса заполнены неверно",
+      "location": "R-035, раздел «Часть B. REST API › Статусы»",
+      "explanation": "«Заполнены неверно» не определяет, какие именно нарушения (тип, диапазон, обязательность) приводят к 400 — разработчик и тестировщик поймут по-разному.",
+      "fix_suggestion": "400 — если хотя бы один параметр запроса не прошёл валидацию: отсутствует обязательный параметр, `amount` не целое или вне диапазона 1 000–1 000 000, `enabled` не равен 0 или 1; тело: {\"message\":\"<текст ошибки>\"}.",
+      "source": "llm",
+      "see_also": null,
+      "related_requirement_ids": [],
+      "occurrences": [],
+      "aspect": null
+    },
+    {
+      "id": null,
+      "requirement_id": "R-037",
+      "criterion": "противоречие",
+      "standard_ref": "ISO/IEC/IEEE 29148:2018 п.5.2.6 (Consistent); IEEE 830-1998 п.4.3.4",
+      "severity": "critical",
+      "quote": "```json {\"result\":\"ERROR\",\"message\":\"Проверьте сумму\"} ```",
+      "location": "R-037, раздел «Часть B. REST API › Статусы › 200. Successful — Created»",
+      "explanation": "См. противоречие S-09. Пример с result=ERROR приведён в разделе статуса 200 (успех), тогда как ошибка валидации суммы по R-035 должна возвращать 400 — конфликт кодов ответа.",
+      "fix_suggestion": "Пример тела ответа 400: {\"result\":\"ERROR\",\"message\":\"Проверьте сумму\"}; в разделе 200 оставить только успешный пример.",
+      "source": "llm",
+      "see_also": "S-09",
+      "related_requirement_ids": [],
+      "occurrences": [],
+      "aspect": null
+    },
+    {
+      "id": null,
+      "requirement_id": "R-038",
+      "criterion": "несоответствие оформления",
+      "standard_ref": "ISO/IEC/IEEE 29148:2018 п.5.2.5 (Conforming)",
+      "severity": "minor",
+      "quote": "401. Ответ в случае, если запрос выполнен без необходимой авторизации",
+      "location": "R-038, раздел «Часть B. REST API › Статусы › 200. Successful — Created»",
+      "explanation": "Требование размещено в разделе статуса 200 (Successful — Created), что путает структуру ответов и мешает однозначно сопоставить статус с разделом.",
+      "fix_suggestion": "401 — если запрос выполнен без заголовка Authorization или с недействительным токеном; тело: {\"message\":\"Unauthorized\"}.",
+      "source": "llm",
+      "see_also": null,
+      "related_requirement_ids": [],
+      "occurrences": [],
+      "aspect": null
+    },
+    {
+      "id": null,
+      "requirement_id": "R-043",
+      "criterion": "противоречие",
+      "standard_ref": "ISO/IEC/IEEE 29148:2018 п.5.2.6 (Consistent); IEEE 830-1998 п.4.3.4",
+      "severity": "critical",
+      "quote": "Для чужой карты возвращается 404",
+      "location": "R-043, раздел «Часть B. REST API › Статусы › 403. Unsuccessful — Forbidden»",
+      "explanation": "См. противоречие S-10. Требование размещено в разделе статуса 403, но предписывает возвращать 404 для чужой карты, что конфликтует с назначением самого статуса 403 (Forbidden) в этом же разделе.",
+      "fix_suggestion": "Для чужой карты возвращается статус 404 с телом {\"message\":\"Карта не найдена\"}; статус 403 в этом методе не используется.",
+      "source": "llm",
+      "see_also": "S-10",
+      "related_requirement_ids": [],
+      "occurrences": [],
+      "aspect": null
+    }
+  ],
+  "set_violations": [
+    {
+      "id": "S-01",
+      "requirement_id": null,
+      "criterion": "отсутствие ранжирования",
+      "standard_ref": "IEEE 830-1998 п.4.3.5 (Ranked for importance and/or stability)",
+      "severity": "minor",
+      "quote": "",
+      "location": "Документ целиком",
+      "explanation": "Ни у одного из 49 требований не указаны приоритет (важность) и стабильность — нельзя спланировать очерёдность реализации и объём тестирования, оценить влияние изменений.",
+      "fix_suggestion": "Добавьте каждому требованию атрибуты «приоритет» (например, MoSCoW: Must/Should/Could) и «стабильность».",
+      "source": "rule",
+      "see_also": null,
+      "related_requirement_ids": [],
+      "occurrences": [],
+      "aspect": null
+    },
+    {
+      "id": "S-02",
+      "requirement_id": null,
+      "criterion": "противоречие",
+      "standard_ref": "ISO/IEC/IEEE 29148:2018 п.5.2.6 (Consistent); IEEE 830-1998 п.4.3.4",
+      "severity": "critical",
+      "quote": "Месяц определяется по дате совершения покупки в Алматы",
+      "location": "Ф-2, раздел «Функциональные требования» ↔ R-008, раздел «Часть A. Новый функционал › Критерии приемки»",
+      "explanation": "Противоречие между Ф-2 и R-008: По Ф-2 месяц покупки определяется по дате её совершения (31 января — январь), поэтому покупка 31 января должна попасть в январский счётчик, а не в февральский, как утверждает критерий приёмки R-008.",
+      "fix_suggestion": "Исправить ожидаемый результат R-008: покупка 31 января увеличивает январский счётчик; либо изменить исходные данные критерия, чтобы покупка была совершена 1 февраля.",
+      "source": "llm",
+      "see_also": null,
+      "related_requirement_ids": [
+        "Ф-2",
+        "R-008"
+      ],
+      "occurrences": [
+        {
+          "requirement_id": "Ф-2",
+          "quote": "Месяц определяется по дате совершения покупки в Алматы",
+          "location": "Ф-2, раздел «Функциональные требования»"
+        },
+        {
+          "requirement_id": "R-008",
+          "quote": "Покупка 31 января в 23:58 на 4 000 ₸",
+          "location": "R-008, раздел «Часть A. Новый функционал › Критерии приемки»"
+        }
+      ],
+      "aspect": null
+    },
+    {
+      "id": "S-03",
+      "requirement_id": null,
+      "criterion": "противоречие",
+      "standard_ref": "ISO/IEC/IEEE 29148:2018 п.5.2.6 (Consistent); IEEE 830-1998 п.4.3.4",
+      "severity": "critical",
+      "quote": "Сохранение порога. Функциональные требования: чтение порога",
+      "location": "R-010, раздел «Часть B. REST API › Общие параметры» ↔ R-011, раздел «Часть B. REST API › Общие параметры»",
+      "explanation": "Противоречие между R-010 и R-011: Метод описан как сохранение порога (saveLimit), но REST type указан GET, а CURL использует -G с передачей данных в query — GET не предназначен для сохранения/изменения данных, что противоречит назначению метода.",
+      "fix_suggestion": "Определить назначение метода однозначно: если это сохранение порога — использовать POST/PUT с телом запроса; если чтение — переименовать URL и убрать параметры сохранения.",
+      "source": "llm",
+      "see_also": null,
+      "related_requirement_ids": [
+        "R-010",
+        "R-011"
+      ],
+      "occurrences": [
+        {
+          "requirement_id": "R-010",
+          "quote": "Сохранение порога. Функциональные требования: чтение порога",
+          "location": "R-010, раздел «Часть B. REST API › Общие параметры»"
+        },
+        {
+          "requirement_id": "R-011",
+          "quote": "REST type | GET",
+          "location": "R-011, раздел «Часть B. REST API › Общие параметры»"
+        }
+      ],
+      "aspect": null
+    },
+    {
+      "id": "S-04",
+      "requirement_id": null,
+      "criterion": "противоречие",
+      "standard_ref": "ISO/IEC/IEEE 29148:2018 п.5.2.6 (Consistent); IEEE 830-1998 п.4.3.4",
+      "severity": "critical",
+      "quote": "Dev: `/alerts/saveLimit` . Prod: —",
+      "location": "R-013, раздел «Часть B. REST API › Общие параметры» ↔ R-014, раздел «Часть B. REST API › Общие параметры»",
+      "explanation": "Противоречие между R-013 и R-014: URL метода называется saveLimit (сохранение), тогда как R-010 описывает функциональность как «чтение порога»; имя эндпоинта и назначение расходятся.",
+      "fix_suggestion": "Привести имя эндпоинта в соответствие с назначением: для чтения — например /alerts/getLimit, для сохранения — /alerts/saveLimit с методом POST/PUT.",
+      "source": "llm",
+      "see_also": null,
+      "related_requirement_ids": [
+        "R-013",
+        "R-014"
+      ],
+      "occurrences": [
+        {
+          "requirement_id": "R-013",
+          "quote": "Dev: `/alerts/saveLimit` . Prod: —",
+          "location": "R-013, раздел «Часть B. REST API › Общие параметры»"
+        },
+        {
+          "requirement_id": "R-014",
+          "quote": "curl -G \"$BASE/alerts/saveLimit",
+          "location": "R-014, раздел «Часть B. REST API › Общие параметры»"
+        }
+      ],
+      "aspect": null
+    },
+    {
+      "id": "S-05",
+      "requirement_id": null,
+      "criterion": "противоречие",
+      "standard_ref": "ISO/IEC/IEEE 29148:2018 п.5.2.6 (Consistent); IEEE 830-1998 п.4.3.4",
+      "severity": "critical",
+      "quote": "`amount` | integer | 32 bit | Да | 1 000–1 000 000",
+      "location": "R-025, раздел «Часть B. REST API › Параметры запроса › Query-параметры» ↔ R-031, раздел «Часть B. REST API › Ответ»",
+      "explanation": "Противоречие между R-025 и R-031: В запросе amount — integer, в ответе — string; тип одного и того же параметра не совпадает.",
+      "fix_suggestion": "Привести к одному типу: например, integer в запросе и ответе, либо явно описать преобразование в string в ответе.",
+      "source": "llm",
+      "see_also": null,
+      "related_requirement_ids": [
+        "R-025",
+        "R-031"
+      ],
+      "occurrences": [
+        {
+          "requirement_id": "R-025",
+          "quote": "`amount` | integer | 32 bit | Да | 1 000–1 000 000",
+          "location": "R-025, раздел «Часть B. REST API › Параметры запроса › Query-параметры»"
+        },
+        {
+          "requirement_id": "R-031",
+          "quote": "`amount` | string | При успехе | Порог в тенге",
+          "location": "R-031, раздел «Часть B. REST API › Ответ»"
+        }
+      ],
+      "aspect": null
+    },
+    {
+      "id": "S-06",
+      "requirement_id": null,
+      "criterion": "противоречие",
+      "standard_ref": "ISO/IEC/IEEE 29148:2018 п.5.2.6 (Consistent); IEEE 830-1998 п.4.3.4",
+      "severity": "critical",
+      "quote": "`amount` | integer | 32 bit | Да | 1 000–1 000 000",
+      "location": "R-025, раздел «Часть B. REST API › Параметры запроса › Query-параметры» ↔ R-030, раздел «Часть B. REST API › Ответ» ↔ R-036, раздел «Часть B. REST API › Статусы › 200. Successful — Created»",
+      "explanation": "Противоречие между R-025, R-030 и R-036: R-025 задаёт допустимый диапазон amount 1 000–1 000 000, а пример успешного ответа R-036 содержит amount=50000, что в диапазон не входит. Также R-036 ↔ R-030: R-030 перечисляет поля ответа result и (по таблице) amount/message, но пример R-036 содержит поле enabled, не описанное в спецификации ответа.",
+      "fix_suggestion": "Исправить пример на значение в пределах 1 000–1 000 000 (например, 500000) либо скорректировать диапазон в R-025.",
+      "source": "llm",
+      "see_also": null,
+      "related_requirement_ids": [
+        "R-025",
+        "R-030",
+        "R-036"
+      ],
+      "occurrences": [
+        {
+          "requirement_id": "R-025",
+          "quote": "`amount` | integer | 32 bit | Да | 1 000–1 000 000",
+          "location": "R-025, раздел «Часть B. REST API › Параметры запроса › Query-параметры»"
+        },
+        {
+          "requirement_id": "R-030",
+          "quote": "`result` | string | OK / ERROR | Исход сохранения",
+          "location": "R-030, раздел «Часть B. REST API › Ответ»"
+        },
+        {
+          "requirement_id": "R-036",
+          "quote": "{\"result\":\"OK\",\"amount\":\"50000\",\"enabled\":\"1\"}",
+          "location": "R-036, раздел «Часть B. REST API › Статусы › 200. Successful — Created»"
+        }
+      ],
+      "aspect": null
+    },
+    {
+      "id": "S-07",
+      "requirement_id": null,
+      "criterion": "противоречие",
+      "standard_ref": "ISO/IEC/IEEE 29148:2018 п.5.2.6 (Consistent); IEEE 830-1998 п.4.3.4",
+      "severity": "critical",
+      "quote": "`enabled` | integer | 1 знак | Да | 0 или 1 | Признак включения | `enabled`",
+      "location": "R-026, раздел «Часть B. REST API › Параметры запроса › Query-параметры» ↔ R-032, раздел «Часть B. REST API › Ответ»",
+      "explanation": "Противоречие между R-026 и R-032: Один и тот же параметр `enabled` в запросе описан как integer (0 или 1), а в ответе — как string («0» или «1»). Форматы/типы несовместимы, если предполагается симметричный обмен значением.",
+      "fix_suggestion": "Привести тип к единому: либо integer 0/1 в запросе и ответе, либо string «0»/«1» в обоих местах; согласовать с требованиями к данным.",
+      "source": "llm",
+      "see_also": null,
+      "related_requirement_ids": [
+        "R-026",
+        "R-032"
+      ],
+      "occurrences": [
+        {
+          "requirement_id": "R-026",
+          "quote": "`enabled` | integer | 1 знак | Да | 0 или 1 | Признак включения | `enabled`",
+          "location": "R-026, раздел «Часть B. REST API › Параметры запроса › Query-параметры»"
+        },
+        {
+          "requirement_id": "R-032",
+          "quote": "`enabled` | string | «0» или «1» | Признак включения | `enabled`",
+          "location": "R-032, раздел «Часть B. REST API › Ответ»"
+        }
+      ],
+      "aspect": null
+    },
+    {
+      "id": "S-08",
+      "requirement_id": null,
+      "criterion": "противоречие",
+      "standard_ref": "ISO/IEC/IEEE 29148:2018 п.5.2.6 (Consistent); IEEE 830-1998 п.4.3.4",
+      "severity": "critical",
+      "quote": "Если результат 200 или 201 — успешный",
+      "location": "R-029, раздел «Часть B. REST API › Ответ» ↔ R-034, раздел «Часть B. REST API › Статусы» ↔ R-036, раздел «Часть B. REST API › Статусы › 200. Successful — Created»",
+      "explanation": "Противоречие между R-029, R-034 и R-036: R-029 относит к успешным коды 200 и 201, а R-034 описывает только 200 как успешный; при этом раздел статусов озаглавлен «200. Successful — Created», что смешивает 200 и 201. Также R-034 ↔ R-036: Раздел статуса назван «200. Successful — Created», что соответствует коду 201 Created, тогда как R-034 описывает код 200; пример R-036 размещён под этим заголовком.",
+      "fix_suggestion": "Определить единый успешный код (200 или 201) и привести R-029, R-034 и заголовок раздела статусов к одному значению.",
+      "source": "llm",
+      "see_also": null,
+      "related_requirement_ids": [
+        "R-029",
+        "R-034",
+        "R-036"
+      ],
+      "occurrences": [
+        {
+          "requirement_id": "R-029",
+          "quote": "Если результат 200 или 201 — успешный",
+          "location": "R-029, раздел «Часть B. REST API › Ответ»"
+        },
+        {
+          "requirement_id": "R-034",
+          "quote": "200. Ответ в случае успешного выполнения метода",
+          "location": "R-034, раздел «Часть B. REST API › Статусы»"
+        },
+        {
+          "requirement_id": "R-036",
+          "quote": "{\"result\":\"OK\",\"amount\":\"50000\",\"enabled\":\"1\"}",
+          "location": "R-036, раздел «Часть B. REST API › Статусы › 200. Successful — Created»"
+        }
+      ],
+      "aspect": null
+    },
+    {
+      "id": "S-09",
+      "requirement_id": null,
+      "criterion": "противоречие",
+      "standard_ref": "ISO/IEC/IEEE 29148:2018 п.5.2.6 (Consistent); IEEE 830-1998 п.4.3.4",
+      "severity": "critical",
+      "quote": "Если результат 400, 401 и далее — неуспешный",
+      "location": "R-029, раздел «Часть B. REST API › Ответ» ↔ R-030, раздел «Часть B. REST API › Ответ» ↔ R-034, раздел «Часть B. REST API › Статусы» ↔ R-035, раздел «Часть B. REST API › Статусы» ↔ R-037, раздел «Часть B. REST API › Статусы › 200. Successful — Created»",
+      "explanation": "Противоречие между R-029, R-030, R-034, R-035 и R-037: R-034 объявляет код 200 успешным, а R-037 приводит тело с result=ERROR (ошибка) в разделе «200. Successful — Created», то есть ошибка возвращается с успешным кодом. Также R-035 ↔ R-037: R-035 относит неверные параметры (например, сумму вне диапазона) к коду 400, а R-037 показывает ошибку проверки суммы с кодом 200. Также R-029 ↔ R-037: R-029 утверждает, что при 400 и далее результат неуспешный, но R-037 показывает тело с result=ERROR в разделе успешного ответа 200, то есть ошибка возвращается с успешным кодом. Также R-030 ↔ R-037: R-030 описывает result как исход сохранения (OK/ERROR), а R-037 использует ERROR для ошибки валидации суммы, что не является исходом сохранения.",
+      "fix_suggestion": "Развести: успешный ответ 200 — только с result=OK; ошибочные сценарии (result=ERROR) возвращать с кодом 400 и перенести пример R-037 в раздел 400.",
+      "source": "llm",
+      "see_also": null,
+      "related_requirement_ids": [
+        "R-029",
+        "R-030",
+        "R-034",
+        "R-035",
+        "R-037"
+      ],
+      "occurrences": [
+        {
+          "requirement_id": "R-029",
+          "quote": "Если результат 400, 401 и далее — неуспешный",
+          "location": "R-029, раздел «Часть B. REST API › Ответ»"
+        },
+        {
+          "requirement_id": "R-030",
+          "quote": "`result` | string | OK / ERROR | Исход сохранения",
+          "location": "R-030, раздел «Часть B. REST API › Ответ»"
+        },
+        {
+          "requirement_id": "R-034",
+          "quote": "200. Ответ в случае успешного выполнения метода",
+          "location": "R-034, раздел «Часть B. REST API › Статусы»"
+        },
+        {
+          "requirement_id": "R-035",
+          "quote": "400. Ответ в случае, если параметры запроса заполнены неверно",
+          "location": "R-035, раздел «Часть B. REST API › Статусы»"
+        },
+        {
+          "requirement_id": "R-037",
+          "quote": "{\"result\":\"ERROR\",\"message\":\"Проверьте сумму\"}",
+          "location": "R-037, раздел «Часть B. REST API › Статусы › 200. Successful — Created»"
+        }
+      ],
+      "aspect": null
+    },
+    {
+      "id": "S-10",
+      "requirement_id": null,
+      "criterion": "противоречие",
+      "standard_ref": "ISO/IEC/IEEE 29148:2018 п.5.2.6 (Consistent); IEEE 830-1998 п.4.3.4",
+      "severity": "critical",
+      "quote": "403. Ответ в случае, если на указанный ресурс доступ запрещен",
+      "location": "R-039, раздел «Часть B. REST API › Статусы › 200. Successful — Created» ↔ R-043, раздел «Часть B. REST API › Статусы › 403. Unsuccessful — Forbidden»",
+      "explanation": "Противоречие между R-039 и R-043: Для запрещённого доступа к чужой карте R-039 предписывает код 403, а R-043 — код 404; одновременно выполнить оба требования нельзя.",
+      "fix_suggestion": "Выбрать единый код для чужой карты (например, 404 для сокрытия существования ресурса) и убрать/переформулировать противоречащее требование.",
+      "source": "llm",
+      "see_also": null,
+      "related_requirement_ids": [
+        "R-039",
+        "R-043"
+      ],
+      "occurrences": [
+        {
+          "requirement_id": "R-039",
+          "quote": "403. Ответ в случае, если на указанный ресурс доступ запрещен",
+          "location": "R-039, раздел «Часть B. REST API › Статусы › 200. Successful — Created»"
+        },
+        {
+          "requirement_id": "R-043",
+          "quote": "Для чужой карты возвращается 404, как и для отсутствующей карты",
+          "location": "R-043, раздел «Часть B. REST API › Статусы › 403. Unsuccessful — Forbidden»"
+        }
+      ],
+      "aspect": null
+    },
+    {
+      "id": "S-11",
+      "requirement_id": null,
+      "criterion": "дублирование",
+      "standard_ref": "ISO/IEC/IEEE 29148:2018 п.5.2.6 (Consistent); IEEE 830-1998 п.4.3.7 (Modifiable)",
+      "severity": "minor",
+      "quote": "`message` | string | При ошибке | Описание ошибки",
+      "location": "R-033, раздел «Часть B. REST API › Ответ» ↔ R-037, раздел «Часть B. REST API › Статусы › 200. Successful — Created»",
+      "explanation": "Дублирование/пересечение между R-033 и R-037: R-033 описывает поле message для ошибки, а R-037 демонстрирует его в примере тела; поведение ошибки описано в двух местах.",
+      "fix_suggestion": "Оставить описание поля в R-033, а пример R-037 использовать только как иллюстрацию, не дублируя правила.",
+      "source": "llm",
+      "see_also": null,
+      "related_requirement_ids": [
+        "R-033",
+        "R-037"
+      ],
+      "occurrences": [
+        {
+          "requirement_id": "R-033",
+          "quote": "`message` | string | При ошибке | Описание ошибки",
+          "location": "R-033, раздел «Часть B. REST API › Ответ»"
+        },
+        {
+          "requirement_id": "R-037",
+          "quote": "{\"result\":\"ERROR\",\"message\":\"Проверьте сумму\"}",
+          "location": "R-037, раздел «Часть B. REST API › Статусы › 200. Successful — Created»"
+        }
+      ],
+      "aspect": null
+    },
+    {
+      "id": "S-12",
+      "requirement_id": null,
+      "criterion": "дублирование",
+      "standard_ref": "ISO/IEC/IEEE 29148:2018 п.5.2.6 (Consistent); IEEE 830-1998 п.4.3.7 (Modifiable)",
+      "severity": "minor",
+      "quote": "401. Ответ в случае, если запрос выполнен без необходимой авторизации",
+      "location": "R-038, раздел «Часть B. REST API › Статусы › 200. Successful — Created» ↔ R-042, раздел «Часть B. REST API › Статусы › 401. Unsuccessful — Unauthorized»",
+      "explanation": "Дублирование/пересечение между R-038 и R-042: Оба требования описывают ответ 401 Unauthorized: R-038 — условие и код, R-042 — тело ответа; поведение дублируется в двух местах.",
+      "fix_suggestion": "Объединить в одно требование к статусу 401, указав и условие, и тело ответа.",
+      "source": "llm",
+      "see_also": null,
+      "related_requirement_ids": [
+        "R-038",
+        "R-042"
+      ],
+      "occurrences": [
+        {
+          "requirement_id": "R-038",
+          "quote": "401. Ответ в случае, если запрос выполнен без необходимой авторизации",
+          "location": "R-038, раздел «Часть B. REST API › Статусы › 200. Successful — Created»"
+        },
+        {
+          "requirement_id": "R-042",
+          "quote": "```json {\"message\":\"Требуется вход\"} ```",
+          "location": "R-042, раздел «Часть B. REST API › Статусы › 401. Unsuccessful — Unauthorized»"
+        }
+      ],
+      "aspect": null
+    },
+    {
+      "id": "S-13",
+      "requirement_id": null,
+      "criterion": "дублирование",
+      "standard_ref": "ISO/IEC/IEEE 29148:2018 п.5.2.6 (Consistent); IEEE 830-1998 п.4.3.7 (Modifiable)",
+      "severity": "minor",
+      "quote": "Для чужой карты возвращается 404, как и для отсутствующей карты",
+      "location": "R-043, раздел «Часть B. REST API › Статусы › 403. Unsuccessful — Forbidden» ↔ R-044, раздел «Часть B. REST API › Статусы › 403. Unsuccessful — Forbidden»",
+      "explanation": "Дублирование/пересечение между R-043 и R-044: R-043 задаёт код 404 для отсутствующей/чужой карты, R-044 задаёт тело ответа «Карта не найдена»; это части одного ответа 404, дублирующие описание одного поведения.",
+      "fix_suggestion": "Объединить в одно требование к статусу 404 (условие + тело ответа).",
+      "source": "llm",
+      "see_also": null,
+      "related_requirement_ids": [
+        "R-043",
+        "R-044"
+      ],
+      "occurrences": [
+        {
+          "requirement_id": "R-043",
+          "quote": "Для чужой карты возвращается 404, как и для отсутствующей карты",
+          "location": "R-043, раздел «Часть B. REST API › Статусы › 403. Unsuccessful — Forbidden»"
+        },
+        {
+          "requirement_id": "R-044",
+          "quote": "```json {\"message\":\"Карта не найдена\"} ```",
+          "location": "R-044, раздел «Часть B. REST API › Статусы › 403. Unsuccessful — Forbidden»"
+        }
+      ],
+      "aspect": null
+    },
+    {
+      "id": "S-14",
+      "requirement_id": null,
+      "criterion": "несогласованность терминологии",
+      "standard_ref": "ISO/IEC/IEEE 29148:2018 п.5.2.6 (Comprehensible); IEEE 830-1998 п.4.3.4",
+      "severity": "major",
+      "quote": "Держатель активной карты KZT задаёт",
+      "location": "Ф-1, Ф-3, R-016, R-012",
+      "explanation": "Понятие «лицо, которому принадлежит карта» названо по-разному: «Держатель активной карты» (Ф-1); «клиент» (Ф-3, R-016); «владелец карты» (R-012); в глоссарии термин не определён.",
+      "fix_suggestion": "Выберите один термин, определите его в глоссарии и используйте во всех требованиях.",
+      "source": "llm",
+      "see_also": null,
+      "related_requirement_ids": [
+        "Ф-1",
+        "Ф-3",
+        "R-016",
+        "R-012"
+      ],
+      "occurrences": [
+        {
+          "requirement_id": "Ф-1",
+          "quote": "Держатель активной карты KZT задаёт",
+          "location": "Ф-1, раздел «Функциональные требования»"
+        },
+        {
+          "requirement_id": "Ф-3",
+          "quote": "клиент получает push",
+          "location": "Ф-3, раздел «Функциональные требования»"
+        },
+        {
+          "requirement_id": "R-016",
+          "quote": "принадлежность карты клиенту",
+          "location": "R-016, раздел «Часть B. REST API › Логика работы метода»"
+        },
+        {
+          "requirement_id": "R-012",
+          "quote": "сессия владельца карты",
+          "location": "R-012, раздел «Часть B. REST API › Общие параметры»"
+        }
+      ],
+      "aspect": null
+    },
+    {
+      "id": "S-15",
+      "requirement_id": null,
+      "criterion": "несогласованность терминологии",
+      "standard_ref": "ISO/IEC/IEEE 29148:2018 п.5.2.6 (Comprehensible); IEEE 830-1998 п.4.3.4",
+      "severity": "major",
+      "quote": "поле «Порог, ₸",
+      "location": "R-001, Ф-1, R-003, R-005, R-007, R-010, R-022, R-025, R-031, R-006, R-018, R-021, R-014",
+      "explanation": "Понятие «порог уведомления о расходах» названо по-разному: «порог» (R-001, Ф-1, R-003, R-005, R-007, R-010, R-022, R-025, R-031); «настройка» (R-003, R-006, R-018, R-021); «amount» (R-014, R-025, R-031); «limit_kzt» (R-025, R-031); в глоссарии термин не определён.",
+      "fix_suggestion": "Выберите один термин, определите его в глоссарии и используйте во всех требованиях.",
+      "source": "llm",
+      "see_also": null,
+      "related_requirement_ids": [
+        "R-001",
+        "Ф-1",
+        "R-003",
+        "R-005",
+        "R-007",
+        "R-010",
+        "R-022",
+        "R-025",
+        "R-031",
+        "R-006",
+        "R-018",
+        "R-021",
+        "R-014"
+      ],
+      "occurrences": [
+        {
+          "requirement_id": "R-001",
+          "quote": "поле «Порог, ₸",
+          "location": "R-001, раздел «Часть A. Новый функционал › Дизайн процесса UI»"
+        },
+        {
+          "requirement_id": "Ф-1",
+          "quote": "задаёт целый порог",
+          "location": "Ф-1, раздел «Функциональные требования»"
+        },
+        {
+          "requirement_id": "R-003",
+          "quote": "получить порог карты",
+          "location": "R-003, раздел «Часть A. Новый функционал › Sequence Diagram»"
+        },
+        {
+          "requirement_id": "R-005",
+          "quote": "порог в тенге",
+          "location": "R-005, раздел «Часть A. Новый функционал › Требования к данным»"
+        },
+        {
+          "requirement_id": "R-007",
+          "quote": "порог 50 000 ₸",
+          "location": "R-007, раздел «Часть A. Новый функционал › Критерии приемки»"
+        },
+        {
+          "requirement_id": "R-010",
+          "quote": "Сохранение порога",
+          "location": "R-010, раздел «Часть B. REST API › Общие параметры»"
+        },
+        {
+          "requirement_id": "R-022",
+          "quote": "Изменение порога сохраняет",
+          "location": "R-022, раздел «Часть B. REST API › Особые правила»"
+        },
+        {
+          "requirement_id": "R-025",
+          "quote": "Порог в тенге",
+          "location": "R-025, раздел «Часть B. REST API › Параметры запроса › Query-параметры»"
+        },
+        {
+          "requirement_id": "R-031",
+          "quote": "Порог в тенге",
+          "location": "R-031, раздел «Часть B. REST API › Ответ»"
+        },
+        {
+          "requirement_id": "R-003",
+          "quote": "Сервис расходов → настройки",
+          "location": "R-003, раздел «Часть A. Новый функционал › Sequence Diagram»"
+        },
+        {
+          "requirement_id": "R-006",
+          "quote": "сохраняет настройки через дочерний",
+          "location": "R-006, раздел «Часть A. Новый функционал › Требования к интеграции»"
+        },
+        {
+          "requirement_id": "R-018",
+          "quote": "Заменить настройку и вернуть",
+          "location": "R-018, раздел «Часть B. REST API › Логика работы метода»"
+        },
+        {
+          "requirement_id": "R-021",
+          "quote": "заменяет действующую настройку",
+          "location": "R-021, раздел «Часть B. REST API › Особые правила»"
+        },
+        {
+          "requirement_id": "R-014",
+          "quote": "amount=50000",
+          "location": "R-014, раздел «Часть B. REST API › Общие параметры»"
+        },
+        {
+          "requirement_id": "R-025",
+          "quote": "`amount` | integer",
+          "location": "R-025, раздел «Часть B. REST API › Параметры запроса › Query-параметры»"
+        },
+        {
+          "requirement_id": "R-031",
+          "quote": "`amount` | string",
+          "location": "R-031, раздел «Часть B. REST API › Ответ»"
+        },
+        {
+          "requirement_id": "R-025",
+          "quote": "`limit_kzt`",
+          "location": "R-025, раздел «Часть B. REST API › Параметры запроса › Query-параметры»"
+        },
+        {
+          "requirement_id": "R-031",
+          "quote": "`limit_kzt`",
+          "location": "R-031, раздел «Часть B. REST API › Ответ»"
+        }
+      ],
+      "aspect": null
+    },
+    {
+      "id": "S-16",
+      "requirement_id": null,
+      "criterion": "несогласованность терминологии",
+      "standard_ref": "ISO/IEC/IEEE 29148:2018 п.5.2.6 (Comprehensible); IEEE 830-1998 п.4.3.4",
+      "severity": "major",
+      "quote": "видны переключатель, поле",
+      "location": "R-001, R-017, R-026, R-032, R-014",
+      "explanation": "Понятие «признак включения уведомления» названо по-разному: «переключатель» (R-001, R-017); «признак включения» (R-026, R-032); «enabled» (R-014, R-026, R-032); в глоссарии термин не определён.",
+      "fix_suggestion": "Выберите один термин, определите его в глоссарии и используйте во всех требованиях.",
+      "source": "llm",
+      "see_also": null,
+      "related_requirement_ids": [
+        "R-001",
+        "R-017",
+        "R-026",
+        "R-032",
+        "R-014"
+      ],
+      "occurrences": [
+        {
+          "requirement_id": "R-001",
+          "quote": "видны переключатель, поле",
+          "location": "R-001, раздел «Часть A. Новый функционал › Дизайн процесса UI»"
+        },
+        {
+          "requirement_id": "R-017",
+          "quote": "Проверить сумму и переключатель",
+          "location": "R-017, раздел «Часть B. REST API › Логика работы метода»"
+        },
+        {
+          "requirement_id": "R-026",
+          "quote": "Признак включения",
+          "location": "R-026, раздел «Часть B. REST API › Параметры запроса › Query-параметры»"
+        },
+        {
+          "requirement_id": "R-032",
+          "quote": "Признак включения",
+          "location": "R-032, раздел «Часть B. REST API › Ответ»"
+        },
+        {
+          "requirement_id": "R-014",
+          "quote": "enabled=1",
+          "location": "R-014, раздел «Часть B. REST API › Общие параметры»"
+        },
+        {
+          "requirement_id": "R-026",
+          "quote": "`enabled` | integer",
+          "location": "R-026, раздел «Часть B. REST API › Параметры запроса › Query-параметры»"
+        },
+        {
+          "requirement_id": "R-032",
+          "quote": "`enabled` | string",
+          "location": "R-032, раздел «Часть B. REST API › Ответ»"
+        }
+      ],
+      "aspect": null
+    },
+    {
+      "id": "S-17",
+      "requirement_id": null,
+      "criterion": "несогласованность терминологии",
+      "standard_ref": "ISO/IEC/IEEE 29148:2018 п.5.2.6 (Comprehensible); IEEE 830-1998 п.4.3.4",
+      "severity": "major",
+      "quote": "Хранить идентификатор карты",
+      "location": "R-005, R-024, R-014",
+      "explanation": "Понятие «идентификатор карты» названо по-разному: «идентификатор карты» (R-005, R-024); «cardId» (R-014, R-024); «card_id» (R-024); в глоссарии термин не определён.",
+      "fix_suggestion": "Выберите один термин, определите его в глоссарии и используйте во всех требованиях.",
+      "source": "llm",
+      "see_also": null,
+      "related_requirement_ids": [
+        "R-005",
+        "R-024",
+        "R-014"
+      ],
+      "occurrences": [
+        {
+          "requirement_id": "R-005",
+          "quote": "Хранить идентификатор карты",
+          "location": "R-005, раздел «Часть A. Новый функционал › Требования к данным»"
+        },
+        {
+          "requirement_id": "R-024",
+          "quote": "Идентификатор карты",
+          "location": "R-024, раздел «Часть B. REST API › Параметры запроса › Query-параметры»"
+        },
+        {
+          "requirement_id": "R-014",
+          "quote": "cardId=demo-42",
+          "location": "R-014, раздел «Часть B. REST API › Общие параметры»"
+        },
+        {
+          "requirement_id": "R-024",
+          "quote": "`cardId` | string",
+          "location": "R-024, раздел «Часть B. REST API › Параметры запроса › Query-параметры»"
+        },
+        {
+          "requirement_id": "R-024",
+          "quote": "`card_id`",
+          "location": "R-024, раздел «Часть B. REST API › Параметры запроса › Query-параметры»"
+        }
+      ],
+      "aspect": null
+    },
+    {
+      "id": "S-18",
+      "requirement_id": null,
+      "criterion": "несогласованность терминологии",
+      "standard_ref": "ISO/IEC/IEEE 29148:2018 п.5.2.6 (Comprehensible); IEEE 830-1998 п.4.3.4",
+      "severity": "major",
+      "quote": "Проведение покупки → пересчёт",
+      "location": "R-002, Ф-2, R-003, R-005, R-007, R-008, R-006",
+      "explanation": "Понятие «покупка, проведённая по карте» названо по-разному: «покупка» (R-002, Ф-2, R-003, R-005, R-007, R-008); «операция» (R-005); «событие процессинга» (R-006); в глоссарии термин не определён.",
+      "fix_suggestion": "Выберите один термин, определите его в глоссарии и используйте во всех требованиях.",
+      "source": "llm",
+      "see_also": null,
+      "related_requirement_ids": [
+        "R-002",
+        "Ф-2",
+        "R-003",
+        "R-005",
+        "R-007",
+        "R-008",
+        "R-006"
+      ],
+      "occurrences": [
+        {
+          "requirement_id": "R-002",
+          "quote": "Проведение покупки → пересчёт",
+          "location": "R-002, раздел «Часть A. Новый функционал › Требования к изменениям › BPMN схема процесса»"
+        },
+        {
+          "requirement_id": "Ф-2",
+          "quote": "дате совершения покупки",
+          "location": "Ф-2, раздел «Функциональные требования»"
+        },
+        {
+          "requirement_id": "R-003",
+          "quote": "проведена покупка",
+          "location": "R-003, раздел «Часть A. Новый функционал › Sequence Diagram»"
+        },
+        {
+          "requirement_id": "R-005",
+          "quote": "сумму покупки в тиынах",
+          "location": "R-005, раздел «Часть A. Новый функционал › Требования к данным»"
+        },
+        {
+          "requirement_id": "R-007",
+          "quote": "Провести покупку на 1 500 ₸",
+          "location": "R-007, раздел «Часть A. Новый функционал › Критерии приемки»"
+        },
+        {
+          "requirement_id": "R-008",
+          "quote": "Покупка 31 января в 23:58",
+          "location": "R-008, раздел «Часть A. Новый функционал › Критерии приемки»"
+        },
+        {
+          "requirement_id": "R-005",
+          "quote": "идентификатор операции",
+          "location": "R-005, раздел «Часть A. Новый функционал › Требования к данным»"
+        },
+        {
+          "requirement_id": "R-006",
+          "quote": "одного события процессинга",
+          "location": "R-006, раздел «Часть A. Новый функционал › Требования к интеграции»"
+        }
+      ],
+      "aspect": null
+    },
+    {
+      "id": "S-19",
+      "requirement_id": null,
+      "criterion": "несогласованность терминологии",
+      "standard_ref": "ISO/IEC/IEEE 29148:2018 п.5.2.6 (Comprehensible); IEEE 830-1998 п.4.3.4",
+      "severity": "major",
+      "quote": "отправка push → завершение",
+      "location": "R-002, Ф-3, R-003, R-004, R-007, Ф-1",
+      "explanation": "Понятие «push-уведомление о достижении порога» названо по-разному: «push» (R-002, Ф-3, R-003, R-004, R-007); «уведомление» (Ф-1); в глоссарии термин не определён.",
+      "fix_suggestion": "Выберите один термин, определите его в глоссарии и используйте во всех требованиях.",
+      "source": "llm",
+      "see_also": null,
+      "related_requirement_ids": [
+        "R-002",
+        "Ф-3",
+        "R-003",
+        "R-004",
+        "R-007",
+        "Ф-1"
+      ],
+      "occurrences": [
+        {
+          "requirement_id": "R-002",
+          "quote": "отправка push → завершение",
+          "location": "R-002, раздел «Часть A. Новый функционал › Требования к изменениям › BPMN схема процесса»"
+        },
+        {
+          "requirement_id": "Ф-3",
+          "quote": "клиент получает push",
+          "location": "Ф-3, раздел «Функциональные требования»"
+        },
+        {
+          "requirement_id": "R-003",
+          "quote": "Сервис расходов → push",
+          "location": "R-003, раздел «Часть A. Новый функционал › Sequence Diagram»"
+        },
+        {
+          "requirement_id": "R-004",
+          "quote": "передаёт push на отправку",
+          "location": "R-004, раздел «Часть A. Новый функционал › Нефункциональные требования»"
+        },
+        {
+          "requirement_id": "R-007",
+          "quote": "и один push",
+          "location": "R-007, раздел «Часть A. Новый функционал › Критерии приемки»"
+        },
+        {
+          "requirement_id": "Ф-1",
+          "quote": "уведомление выключено",
+          "location": "Ф-1, раздел «Функциональные требования»"
+        }
+      ],
+      "aspect": null
+    },
+    {
+      "id": "S-20",
+      "requirement_id": null,
+      "criterion": "несогласованность терминологии",
+      "standard_ref": "ISO/IEC/IEEE 29148:2018 п.5.2.6 (Comprehensible); IEEE 830-1998 п.4.3.4",
+      "severity": "major",
+      "quote": "пересчёт расходов",
+      "location": "R-002, Ф-2, R-007, R-009, Ф-4, R-008",
+      "explanation": "Понятие «сумма накопленных расходов за месяц» названо по-разному: «расходы» (R-002, Ф-2, R-007, R-009); «накопленная сумма» (Ф-4); «счётчик» (R-008, R-009); в глоссарии термин не определён.",
+      "fix_suggestion": "Выберите один термин, определите его в глоссарии и используйте во всех требованиях.",
+      "source": "llm",
+      "see_also": null,
+      "related_requirement_ids": [
+        "R-002",
+        "Ф-2",
+        "R-007",
+        "R-009",
+        "Ф-4",
+        "R-008"
+      ],
+      "occurrences": [
+        {
+          "requirement_id": "R-002",
+          "quote": "пересчёт расходов",
+          "location": "R-002, раздел «Часть A. Новый функционал › Требования к изменениям › BPMN схема процесса»"
+        },
+        {
+          "requirement_id": "Ф-2",
+          "quote": "В расходы входят проведённые",
+          "location": "Ф-2, раздел «Функциональные требования»"
+        },
+        {
+          "requirement_id": "R-007",
+          "quote": "Расходы 48 500 ₸",
+          "location": "R-007, раздел «Часть A. Новый функционал › Критерии приемки»"
+        },
+        {
+          "requirement_id": "R-009",
+          "quote": "Расходы 19 900 ₸",
+          "location": "R-009, раздел «Часть A. Новый функционал › Критерии приемки»"
+        },
+        {
+          "requirement_id": "Ф-4",
+          "quote": "накопленная сумма сохраняется",
+          "location": "Ф-4, раздел «Функциональные требования»"
+        },
+        {
+          "requirement_id": "R-008",
+          "quote": "Февральский счётчик вырос",
+          "location": "R-008, раздел «Часть A. Новый функционал › Критерии приемки»"
+        },
+        {
+          "requirement_id": "R-009",
+          "quote": "Счётчик показывает 19 900 ₸",
+          "location": "R-009, раздел «Часть A. Новый функционал › Критерии приемки»"
+        }
+      ],
+      "aspect": null
+    },
+    {
+      "id": "S-21",
+      "requirement_id": null,
+      "criterion": "неполнота",
+      "standard_ref": "ISO/IEC/IEEE 29148:2018 п.5.2.6 (Complete), п.9.6 (содержание SRS); IEEE 830-1998 п.4.3.3",
+      "severity": "minor",
+      "quote": "При ошибке ввода сообщение появляется под полем",
+      "location": "R-001, раздел «Часть A. Новый функционал › Дизайн процесса UI»",
+      "explanation": "Аспект «Функциональные сценарии, альтернативные и ошибочные потоки» описан частично. Не хватает: поведение при недоступности сервиса push; поведение при тайм-ауте процессинга; сценарий для отсутствующей карты в части A; сценарий повторной доставки события с разными суммами. Причина — дефекты требований R-001, R-019, R-016 (см. проверку требований).",
+      "fix_suggestion": "Для каждого функционального требования перечислите исключительные ситуации и ожидаемую реакцию системы: текст сообщения, откат операции, повтор, запись в журнал.",
+      "source": "llm",
+      "see_also": "R-001, R-019, R-016",
+      "related_requirement_ids": [
+        "R-001",
+        "R-019",
+        "R-016"
+      ],
+      "occurrences": [
+        {
+          "requirement_id": "R-001",
+          "quote": "При ошибке ввода сообщение появляется под полем",
+          "location": "R-001, раздел «Часть A. Новый функционал › Дизайн процесса UI»"
+        },
+        {
+          "requirement_id": "R-019",
+          "quote": "При отклонении суммы вернуть прежнее состояние и результат ERROR",
+          "location": "R-019, раздел «Часть B. REST API › Логика работы метода»"
+        },
+        {
+          "requirement_id": "R-016",
+          "quote": "Проверить принадлежность карты клиенту",
+          "location": "R-016, раздел «Часть B. REST API › Логика работы метода»"
+        }
+      ],
+      "aspect": "Функциональные сценарии, альтернативные и ошибочные потоки"
+    },
+    {
+      "id": "S-22",
+      "requirement_id": null,
+      "criterion": "неполнота",
+      "standard_ref": "ISO/IEC/IEEE 29148:2018 п.5.2.6 (Complete), п.9.6 (содержание SRS); IEEE 830-1998 п.4.3.3",
+      "severity": "minor",
+      "quote": "Проверить пользовательскую сессию",
+      "location": "R-015, раздел «Часть B. REST API › Логика работы метода»",
+      "explanation": "Аспект «Роли пользователей и права доступа» описан частично. Не хватает: перечень ролей (клиент, оператор, администратор); права администратора на настройки клиента; права оператора на просмотр уведомлений.",
+      "fix_suggestion": "Добавьте матрицу ролей и прав: роль → разрешённые операции и данные.",
+      "source": "llm",
+      "see_also": null,
+      "related_requirement_ids": [
+        "R-015",
+        "R-016",
+        "R-012"
+      ],
+      "occurrences": [
+        {
+          "requirement_id": "R-015",
+          "quote": "Проверить пользовательскую сессию",
+          "location": "R-015, раздел «Часть B. REST API › Логика работы метода»"
+        },
+        {
+          "requirement_id": "R-016",
+          "quote": "Проверить принадлежность карты клиенту",
+          "location": "R-016, раздел «Часть B. REST API › Логика работы метода»"
+        },
+        {
+          "requirement_id": "R-012",
+          "quote": "Bearer, сессия владельца карты",
+          "location": "R-012, раздел «Часть B. REST API › Общие параметры»"
+        }
+      ],
+      "aspect": "Роли пользователей и права доступа"
+    },
+    {
+      "id": "S-23",
+      "requirement_id": null,
+      "criterion": "неполнота",
+      "standard_ref": "ISO/IEC/IEEE 29148:2018 п.5.2.6 (Complete), п.9.6 (содержание SRS); IEEE 830-1998 п.4.3.3",
+      "severity": "minor",
+      "quote": "Проверить пользовательскую сессию",
+      "location": "R-015, раздел «Часть B. REST API › Логика работы метода»",
+      "explanation": "Аспект «Безопасность и аутентификация» описан частично. Не хватает: срок жизни сессии и правила её продления; защита канала связи (TLS); защита от подбора и мошенничества; требования к токенам и их отзыву.",
+      "fix_suggestion": "Опишите требования к аутентификации (факторы, блокировки), сессиям, шифрованию каналов и данных, защите от мошенничества с измеримыми параметрами.",
+      "source": "llm",
+      "see_also": null,
+      "related_requirement_ids": [
+        "R-015",
+        "R-012",
+        "R-038"
+      ],
+      "occurrences": [
+        {
+          "requirement_id": "R-015",
+          "quote": "Проверить пользовательскую сессию",
+          "location": "R-015, раздел «Часть B. REST API › Логика работы метода»"
+        },
+        {
+          "requirement_id": "R-012",
+          "quote": "Bearer, сессия владельца карты",
+          "location": "R-012, раздел «Часть B. REST API › Общие параметры»"
+        },
+        {
+          "requirement_id": "R-038",
+          "quote": "401. Ответ в случае, если запрос выполнен без необходимой авторизации",
+          "location": "R-038, раздел «Часть B. REST API › Статусы › 200. Successful — Created»"
+        }
+      ],
+      "aspect": "Безопасность и аутентификация"
+    },
+    {
+      "id": "S-24",
+      "requirement_id": null,
+      "criterion": "неполнота",
+      "standard_ref": "ISO/IEC/IEEE 29148:2018 п.5.2.6 (Complete), п.9.6 (содержание SRS); IEEE 830-1998 п.4.3.3",
+      "severity": "critical",
+      "quote": "",
+      "location": "Документ целиком",
+      "explanation": "Аспект «Защита персональных данных и соответствие законодательству» не описан. Не хватает: какие персональные данные обрабатываются (номер карты, ФИО); требования законодательства о персональных данных; согласие субъекта на обработку; локализация хранения персональных данных. Проверены разделы: Уведомление о расходах по карте; Часть A. Новый функционал; Часть B. REST API.",
+      "fix_suggestion": "Добавьте требования к обработке ПДн: состав данных, правовое основание и согласие, место и срок хранения, соответствие применимым законам (ссылки на статьи), порядок удаления.",
+      "source": "llm",
+      "see_also": null,
+      "related_requirement_ids": [],
+      "occurrences": [],
+      "aspect": "Защита персональных данных и соответствие законодательству"
+    },
+    {
+      "id": "S-25",
+      "requirement_id": null,
+      "criterion": "неполнота",
+      "standard_ref": "ISO/IEC/IEEE 29148:2018 п.5.2.6 (Complete), п.9.6 (содержание SRS); IEEE 830-1998 п.4.3.3",
+      "severity": "major",
+      "quote": "",
+      "location": "Документ целиком",
+      "explanation": "Аспект «Аудит и журналирование» не описан. Не хватает: перечень журналируемых событий (изменение порога, отправка push); состав записи журнала; срок хранения журналов; защита журналов от изменения. Проверены разделы: Уведомление о расходах по карте; Часть A. Новый функционал; Часть B. REST API.",
+      "fix_suggestion": "Добавьте требования к журналированию: перечень событий (вход, операции, изменения настроек), состав записи, срок хранения, защита от изменения, доступ аудиторов.",
+      "source": "llm",
+      "see_also": null,
+      "related_requirement_ids": [],
+      "occurrences": [],
+      "aspect": "Аудит и журналирование"
+    },
+    {
+      "id": "S-26",
+      "requirement_id": null,
+      "criterion": "неполнота",
+      "standard_ref": "ISO/IEC/IEEE 29148:2018 п.5.2.6 (Complete), п.9.6 (содержание SRS); IEEE 830-1998 п.4.3.3",
+      "severity": "minor",
+      "quote": "Сервис передаёт push на отправку в течение минуты после получения события",
+      "location": "R-004, раздел «Часть A. Новый функционал › Нефункциональные требования»",
+      "explanation": "Аспект «Производительность» описан частично. Не хватает: время отклика API сохранения порога; пропускная способность при нагрузке; условия нагрузки для указанного времени.",
+      "fix_suggestion": "Задайте время отклика (перцентиль, мс/с) и пропускную способность (операций/с) при указанной нагрузке.",
+      "source": "llm",
+      "see_also": null,
+      "related_requirement_ids": [
+        "R-004"
+      ],
+      "occurrences": [
+        {
+          "requirement_id": "R-004",
+          "quote": "Сервис передаёт push на отправку в течение минуты после получения события",
+          "location": "R-004, раздел «Часть A. Новый функционал › Нефункциональные требования»"
+        }
+      ],
+      "aspect": "Производительность"
+    },
+    {
+      "id": "S-27",
+      "requirement_id": null,
+      "criterion": "неполнота",
+      "standard_ref": "ISO/IEC/IEEE 29148:2018 п.5.2.6 (Complete), п.9.6 (содержание SRS); IEEE 830-1998 п.4.3.3",
+      "severity": "minor",
+      "quote": "Процессинг → сервис расходов: проведена покупка",
+      "location": "R-003, раздел «Часть A. Новый функционал › Sequence Diagram»",
+      "explanation": "Аспект «Внешние интерфейсы и интеграции» описан частично. Не хватает: форматы и протоколы обмена с процессингом; поведение при недоступности сервиса push; поведение при недоступности процессинга; требования к SMS/push-шлюзу.",
+      "fix_suggestion": "Перечислите внешние системы, назначение обмена, форматы/протоколы, требования к поведению при их недоступности.",
+      "source": "llm",
+      "see_also": null,
+      "related_requirement_ids": [
+        "R-003",
+        "R-006"
+      ],
+      "occurrences": [
+        {
+          "requirement_id": "R-003",
+          "quote": "Процессинг → сервис расходов: проведена покупка",
+          "location": "R-003, раздел «Часть A. Новый функционал › Sequence Diagram»"
+        },
+        {
+          "requirement_id": "R-003",
+          "quote": "Сервис расходов → push: передать последние четыре цифры карты и сумму",
+          "location": "R-003, раздел «Часть A. Новый функционал › Sequence Diagram»"
+        },
+        {
+          "requirement_id": "R-006",
+          "quote": "Приложение читает и сохраняет настройки через дочерний документ",
+          "location": "R-006, раздел «Часть A. Новый функционал › Требования к интеграции»"
+        }
+      ],
+      "aspect": "Внешние интерфейсы и интеграции"
+    },
+    {
+      "id": "S-28",
+      "requirement_id": null,
+      "criterion": "неполнота",
+      "standard_ref": "ISO/IEC/IEEE 29148:2018 п.5.2.6 (Complete), п.9.6 (содержание SRS); IEEE 830-1998 п.4.3.3",
+      "severity": "minor",
+      "quote": "Хранить идентификатор карты, месяц, идентификатор операции, сумму покупки в тиынах",
+      "location": "R-005, раздел «Часть A. Новый функционал › Требования к данным»",
+      "explanation": "Аспект «Требования к данным (хранение, сроки, форматы)» описан частично. Не хватает: сроки хранения данных о расходах; правила архивирования и удаления; требования к целостности при повторной доставке события.",
+      "fix_suggestion": "Опишите состав хранимых данных, сроки хранения и архивирования, требования к целостности и удалению.",
+      "source": "llm",
+      "see_also": null,
+      "related_requirement_ids": [
+        "R-005",
+        "R-022"
+      ],
+      "occurrences": [
+        {
+          "requirement_id": "R-005",
+          "quote": "Хранить идентификатор карты, месяц, идентификатор операции, сумму покупки в тиынах",
+          "location": "R-005, раздел «Часть A. Новый функционал › Требования к данным»"
+        },
+        {
+          "requirement_id": "R-022",
+          "quote": "Изменение порога сохраняет накопленные расходы",
+          "location": "R-022, раздел «Часть B. REST API › Особые правила»"
+        }
+      ],
+      "aspect": "Требования к данным (хранение, сроки, форматы)"
+    },
+    {
+      "id": "S-29",
+      "requirement_id": null,
+      "criterion": "неполнота",
+      "standard_ref": "ISO/IEC/IEEE 29148:2018 п.5.2.6 (Complete), п.9.6 (содержание SRS); IEEE 830-1998 п.4.3.3",
+      "severity": "major",
+      "quote": "Нефункциональные требования",
+      "location": "раздел «Нефункциональные требования»",
+      "explanation": "Аспект «Мониторинг и оповещение об инцидентах» не описан. Не хватает: отслеживаемые показатели (задержка push, ошибки API); пороги оповещения; получатели оповещений об инцидентах. Ожидается в разделе «Нефункциональные требования».",
+      "fix_suggestion": "Добавьте требования к мониторингу: метрики, пороги, каналы и сроки оповещения о сбоях.",
+      "source": "llm",
+      "see_also": null,
+      "related_requirement_ids": [],
+      "occurrences": [],
+      "aspect": "Мониторинг и оповещение об инцидентах"
+    },
+    {
+      "id": "S-30",
+      "requirement_id": null,
+      "criterion": "неполнота",
+      "standard_ref": "ISO/IEC/IEEE 29148:2018 п.5.2.6 (Complete), п.9.6 (содержание SRS); IEEE 830-1998 п.4.3.3",
+      "severity": "minor",
+      "quote": "Месяц определяется по дате совершения покупки в Алматы",
+      "location": "Ф-2, раздел «Функциональные требования»",
+      "explanation": "Аспект «Ограничения и допущения» описан частично. Не хватает: технические ограничения (используемые платформы, версии); организационные ограничения (сроки, ответственные); регуляторные ограничения по уведомлениям.",
+      "fix_suggestion": "Добавьте раздел ограничений и допущений: среда, зависимости, внешние условия.",
+      "source": "llm",
+      "see_also": null,
+      "related_requirement_ids": [
+        "Ф-2",
+        "R-020"
+      ],
+      "occurrences": [
+        {
+          "requirement_id": "Ф-2",
+          "quote": "Месяц определяется по дате совершения покупки в Алматы",
+          "location": "Ф-2, раздел «Функциональные требования»"
+        },
+        {
+          "requirement_id": "R-020",
+          "quote": "Целое число тенге, обе границы включены",
+          "location": "R-020, раздел «Часть B. REST API › Особые правила»"
+        },
+        {
+          "requirement_id": "Ф-2",
+          "quote": "Переводы и снятие наличных исключаются",
+          "location": "Ф-2, раздел «Функциональные требования»"
+        }
+      ],
+      "aspect": "Ограничения и допущения"
+    },
+    {
+      "id": "S-31",
+      "requirement_id": null,
+      "criterion": "неполнота",
+      "standard_ref": "ISO/IEC/IEEE 29148:2018 п.5.2.6 (Complete), п.9.6 (содержание SRS); IEEE 830-1998 п.4.3.3",
+      "severity": "minor",
+      "quote": "Расходы 48 500 ₸, порог 50 000 ₸",
+      "location": "R-007, раздел «Часть A. Новый функционал › Критерии приемки»",
+      "explanation": "Аспект «Критерии приёмки» описан частично. Не хватает: методы проверки нефункциональных требований; условия приёмки по ошибкам API (400, 401, 403, 500); критерии приёмки интеграции с процессингом.",
+      "fix_suggestion": "Опишите критерии и методы приёмки: что проверяется, каким способом, условия успешной приёмки.",
+      "source": "llm",
+      "see_also": null,
+      "related_requirement_ids": [
+        "R-007",
+        "R-008"
+      ],
+      "occurrences": [
+        {
+          "requirement_id": "R-007",
+          "quote": "Расходы 48 500 ₸, порог 50 000 ₸",
+          "location": "R-007, раздел «Часть A. Новый функционал › Критерии приемки»"
+        },
+        {
+          "requirement_id": "R-008",
+          "quote": "Покупка 31 января в 23:58 на 4 000 ₸",
+          "location": "R-008, раздел «Часть A. Новый функционал › Критерии приемки»"
+        },
+        {
+          "requirement_id": null,
+          "quote": "заполняются тестировщиками",
+          "location": "раздел «Тестирование требований»"
+        }
+      ],
+      "aspect": "Критерии приёмки"
+    }
+  ],
+  "completeness": [
+    {
+      "id": "flows",
+      "name": "Функциональные сценарии, альтернативные и ошибочные потоки",
+      "status": "partial",
+      "missing_items": [
+        "поведение при недоступности сервиса push",
+        "поведение при тайм-ауте процессинга",
+        "сценарий для отсутствующей карты в части A",
+        "сценарий повторной доставки события с разными суммами"
+      ],
+      "not_applicable_reason": null,
+      "violation": "S-21"
+    },
+    {
+      "id": "roles",
+      "name": "Роли пользователей и права доступа",
+      "status": "partial",
+      "missing_items": [
+        "перечень ролей (клиент, оператор, администратор)",
+        "права администратора на настройки клиента",
+        "права оператора на просмотр уведомлений"
+      ],
+      "not_applicable_reason": null,
+      "violation": "S-22"
+    },
+    {
+      "id": "security",
+      "name": "Безопасность и аутентификация",
+      "status": "partial",
+      "missing_items": [
+        "срок жизни сессии и правила её продления",
+        "защита канала связи (TLS)",
+        "защита от подбора и мошенничества",
+        "требования к токенам и их отзыву"
+      ],
+      "not_applicable_reason": null,
+      "violation": "S-23"
+    },
+    {
+      "id": "personal_data",
+      "name": "Защита персональных данных и соответствие законодательству",
+      "status": "missing",
+      "missing_items": [
+        "какие персональные данные обрабатываются (номер карты, ФИО)",
+        "требования законодательства о персональных данных",
+        "согласие субъекта на обработку",
+        "локализация хранения персональных данных"
+      ],
+      "not_applicable_reason": null,
+      "violation": "S-24"
+    },
+    {
+      "id": "audit",
+      "name": "Аудит и журналирование",
+      "status": "missing",
+      "missing_items": [
+        "перечень журналируемых событий (изменение порога, отправка push)",
+        "состав записи журнала",
+        "срок хранения журналов",
+        "защита журналов от изменения"
+      ],
+      "not_applicable_reason": null,
+      "violation": "S-25"
+    },
+    {
+      "id": "performance",
+      "name": "Производительность",
+      "status": "partial",
+      "missing_items": [
+        "время отклика API сохранения порога",
+        "пропускная способность при нагрузке",
+        "условия нагрузки для указанного времени"
+      ],
+      "not_applicable_reason": null,
+      "violation": "S-26"
+    },
+    {
+      "id": "availability",
+      "name": "Доступность и надёжность",
+      "status": "not_applicable",
+      "missing_items": [],
+      "not_applicable_reason": "Документ описывает одну функцию (порог расходов) в существующем мобильном банке; целевая доступность и отказоустойчивость задаются на уровне системы и функцию не затрагивают.",
+      "violation": null
+    },
+    {
+      "id": "backup_recovery",
+      "name": "Резервирование и восстановление (RPO/RTO)",
+      "status": "not_applicable",
+      "missing_items": [],
+      "not_applicable_reason": "Спецификация одной функции не определяет резервное копирование и RPO/RTO — это общесистемные требования.",
+      "violation": null
+    },
+    {
+      "id": "scalability",
+      "name": "Масштабируемость",
+      "status": "not_applicable",
+      "missing_items": [],
+      "not_applicable_reason": "Масштабируемость относится к системе целиком, а не к отдельной функции порога расходов.",
+      "violation": null
+    },
+    {
+      "id": "interfaces",
+      "name": "Внешние интерфейсы и интеграции",
+      "status": "partial",
+      "missing_items": [
+        "форматы и протоколы обмена с процессингом",
+        "поведение при недоступности сервиса push",
+        "поведение при недоступности процессинга",
+        "требования к SMS/push-шлюзу"
+      ],
+      "not_applicable_reason": null,
+      "violation": "S-27"
+    },
+    {
+      "id": "localization",
+      "name": "Локализация, языки и доступность интерфейса",
+      "status": "not_applicable",
+      "missing_items": [],
+      "not_applicable_reason": "Функция порога расходов не затрагивает языки интерфейса и доступность; локализация задаётся на уровне мобильного банка.",
+      "violation": null
+    },
+    {
+      "id": "data",
+      "name": "Требования к данным (хранение, сроки, форматы)",
+      "status": "partial",
+      "missing_items": [
+        "сроки хранения данных о расходах",
+        "правила архивирования и удаления",
+        "требования к целостности при повторной доставке события"
+      ],
+      "not_applicable_reason": null,
+      "violation": "S-28"
+    },
+    {
+      "id": "monitoring",
+      "name": "Мониторинг и оповещение об инцидентах",
+      "status": "missing",
+      "missing_items": [
+        "отслеживаемые показатели (задержка push, ошибки API)",
+        "пороги оповещения",
+        "получатели оповещений об инцидентах"
+      ],
+      "not_applicable_reason": null,
+      "violation": "S-29"
+    },
+    {
+      "id": "constraints",
+      "name": "Ограничения и допущения",
+      "status": "partial",
+      "missing_items": [
+        "технические ограничения (используемые платформы, версии)",
+        "организационные ограничения (сроки, ответственные)",
+        "регуляторные ограничения по уведомлениям"
+      ],
+      "not_applicable_reason": null,
+      "violation": "S-30"
+    },
+    {
+      "id": "acceptance",
+      "name": "Критерии приёмки",
+      "status": "partial",
+      "missing_items": [
+        "методы проверки нефункциональных требований",
+        "условия приёмки по ошибкам API (400, 401, 403, 500)",
+        "критерии приёмки интеграции с процессингом"
+      ],
+      "not_applicable_reason": null,
+      "violation": "S-31"
+    }
+  ],
+  "summary": {
+    "requirements": 49,
+    "without_issues": 5,
+    "with_issues": 44,
+    "with_critical": 28,
+    "unique_violations": 59,
+    "by_severity": {
+      "critical": 26,
+      "major": 20,
+      "minor": 13
+    },
+    "by_criterion": {
+      "неполнота": 24,
+      "противоречие": 9,
+      "непроверяемость": 2,
+      "неатомарность": 8,
+      "несогласованность терминологии": 7,
+      "неоднозначность": 3,
+      "дублирование": 3,
+      "несоответствие оформления": 2,
+      "отсутствие ранжирования": 1
+    },
+    "linked_see_also": 4
+  },
+  "verdict": {
+    "title": "Не готово к разработке",
+    "reasons": [
+      "Основание: в наборе есть противоречия (9) — по ним невозможно реализовать оба требования; доля требований с критичными дефектами 57% превышает 20%.",
+      "Требований с критичными дефектами: 28 из 49 (57%; порог — 20%).",
+      "Противоречий: 9. Уникальных нарушений: 59, из них критичных: 26."
+    ],
+    "testing": "Тест-дизайн можно начинать для 21 из 49 требований без критичных дефектов; остальные 28 — после исправления."
+  },
+  "log": [
+    "Пары набора: объединено/отброшено повторов одной проблемы — 10"
+  ]
+}

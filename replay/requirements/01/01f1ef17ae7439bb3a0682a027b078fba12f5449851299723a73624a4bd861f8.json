@@ -1,0 +1,77 @@
+{
+  "provider": "openai_compat",
+  "model": "deepseek-flash",
+  "prompt_tokens": 4157,
+  "completion_tokens": 667,
+  "data": {
+    "results": [
+      {
+        "req_id": "R-011",
+        "status": "OK",
+        "violations": []
+      },
+      {
+        "req_id": "R-012",
+        "status": "OK",
+        "violations": []
+      },
+      {
+        "req_id": "R-013",
+        "status": "DEFECTS",
+        "violations": [
+          {
+            "criterion": "неполнота",
+            "severity": "critical",
+            "quote": "Prod: —",
+            "explanation": "Для продуктивного окружения URL не задан (прочерк), поэтому неизвестно, по какому адресу вызывать метод в проде.",
+            "fix_suggestion": "Request URL | Dev: `/alerts/saveLimit`. Prod: `[https://<prod-host>/alerts/saveLimit]`"
+          }
+        ]
+      },
+      {
+        "req_id": "R-014",
+        "status": "OK",
+        "violations": []
+      },
+      {
+        "req_id": "R-015",
+        "status": "DEFECTS",
+        "violations": [
+          {
+            "criterion": "неполнота",
+            "severity": "critical",
+            "quote": "Проверить пользовательскую сессию.",
+            "explanation": "Не указано, что делать при отсутствии или недействительности сессии: какой статус и тело ответа вернуть, прерывается ли обработка.",
+            "fix_suggestion": "Если сессия отсутствует или недействительна, метод возвращает статус 401 с телом `{\"result\":\"ERROR\",\"message\":\"[Unauthorized]\"}` и не изменяет настройки."
+          }
+        ]
+      },
+      {
+        "req_id": "R-016",
+        "status": "DEFECTS",
+        "violations": [
+          {
+            "criterion": "неполнота",
+            "severity": "critical",
+            "quote": "Проверить принадлежность карты клиенту.",
+            "explanation": "Не задана ожидаемая реакция при несовпадении: статус, тело ответа и факт отсутствия изменений.",
+            "fix_suggestion": "Если карта не принадлежит клиенту сессии, метод возвращает статус 403 с телом `{\"result\":\"ERROR\",\"message\":\"[Forbidden]\"}` и не изменяет настройки."
+          }
+        ]
+      },
+      {
+        "req_id": "R-017",
+        "status": "DEFECTS",
+        "violations": [
+          {
+            "criterion": "неполнота",
+            "severity": "critical",
+            "quote": "Проверить сумму и переключатель.",
+            "explanation": "Не указаны допустимые значения суммы и переключателя, правила валидации и реакция на невалидные данные (статус, тело ответа).",
+            "fix_suggestion": "Если `amount` не является целым числом в диапазоне [1–100000000] или `enabled` не равен 0 или 1, метод возвращает статус 400 с телом `{\"result\":\"ERROR\",\"message\":\"Проверьте сумму\"}` и не изменяет настройки."
+          }
+        ]
+      }
+    ]
+  }
+}

@@ -1,0 +1,377 @@
+{
+  "provider": "openai_compat",
+  "model": "deepseek-flash",
+  "prompt_tokens": 2377,
+  "completion_tokens": 1700,
+  "data": {
+    "concepts": [
+      {
+        "concept": "лицо, которому принадлежит карта",
+        "glossary_term": null,
+        "variants": [
+          {
+            "term": "Держатель активной карты",
+            "occurrences": [
+              {
+                "req_id": "Ф-1",
+                "quote": "Держатель активной карты KZT задаёт"
+              }
+            ]
+          },
+          {
+            "term": "клиент",
+            "occurrences": [
+              {
+                "req_id": "Ф-3",
+                "quote": "клиент получает push"
+              },
+              {
+                "req_id": "R-016",
+                "quote": "принадлежность карты клиенту"
+              }
+            ]
+          },
+          {
+            "term": "владелец карты",
+            "occurrences": [
+              {
+                "req_id": "R-012",
+                "quote": "сессия владельца карты"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "concept": "порог уведомления о расходах",
+        "glossary_term": null,
+        "variants": [
+          {
+            "term": "порог",
+            "occurrences": [
+              {
+                "req_id": "R-001",
+                "quote": "поле «Порог, ₸»"
+              },
+              {
+                "req_id": "Ф-1",
+                "quote": "задаёт целый порог"
+              },
+              {
+                "req_id": "R-003",
+                "quote": "получить порог карты"
+              },
+              {
+                "req_id": "R-005",
+                "quote": "порог в тенге"
+              },
+              {
+                "req_id": "R-007",
+                "quote": "порог 50 000 ₸"
+              },
+              {
+                "req_id": "R-010",
+                "quote": "Сохранение порога"
+              },
+              {
+                "req_id": "R-022",
+                "quote": "Изменение порога сохраняет"
+              },
+              {
+                "req_id": "R-025",
+                "quote": "Порог в тенге"
+              },
+              {
+                "req_id": "R-031",
+                "quote": "Порог в тенге"
+              }
+            ]
+          },
+          {
+            "term": "настройка",
+            "occurrences": [
+              {
+                "req_id": "R-003",
+                "quote": "Сервис расходов → настройки"
+              },
+              {
+                "req_id": "R-006",
+                "quote": "сохраняет настройки через дочерний"
+              },
+              {
+                "req_id": "R-018",
+                "quote": "Заменить настройку и вернуть"
+              },
+              {
+                "req_id": "R-021",
+                "quote": "заменяет действующую настройку"
+              }
+            ]
+          },
+          {
+            "term": "amount",
+            "occurrences": [
+              {
+                "req_id": "R-014",
+                "quote": "amount=50000"
+              },
+              {
+                "req_id": "R-025",
+                "quote": "`amount` | integer"
+              },
+              {
+                "req_id": "R-031",
+                "quote": "`amount` | string"
+              }
+            ]
+          },
+          {
+            "term": "limit_kzt",
+            "occurrences": [
+              {
+                "req_id": "R-025",
+                "quote": "`limit_kzt`"
+              },
+              {
+                "req_id": "R-031",
+                "quote": "`limit_kzt`"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "concept": "признак включения уведомления",
+        "glossary_term": null,
+        "variants": [
+          {
+            "term": "переключатель",
+            "occurrences": [
+              {
+                "req_id": "R-001",
+                "quote": "видны переключатель, поле"
+              },
+              {
+                "req_id": "R-017",
+                "quote": "Проверить сумму и переключатель"
+              }
+            ]
+          },
+          {
+            "term": "признак включения",
+            "occurrences": [
+              {
+                "req_id": "R-026",
+                "quote": "Признак включения"
+              },
+              {
+                "req_id": "R-032",
+                "quote": "Признак включения"
+              }
+            ]
+          },
+          {
+            "term": "enabled",
+            "occurrences": [
+              {
+                "req_id": "R-014",
+                "quote": "enabled=1"
+              },
+              {
+                "req_id": "R-026",
+                "quote": "`enabled` | integer"
+              },
+              {
+                "req_id": "R-032",
+                "quote": "`enabled` | string"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "concept": "идентификатор карты",
+        "glossary_term": null,
+        "variants": [
+          {
+            "term": "идентификатор карты",
+            "occurrences": [
+              {
+                "req_id": "R-005",
+                "quote": "Хранить идентификатор карты"
+              },
+              {
+                "req_id": "R-024",
+                "quote": "Идентификатор карты"
+              }
+            ]
+          },
+          {
+            "term": "cardId",
+            "occurrences": [
+              {
+                "req_id": "R-014",
+                "quote": "cardId=demo-42"
+              },
+              {
+                "req_id": "R-024",
+                "quote": "`cardId` | string"
+              }
+            ]
+          },
+          {
+            "term": "card_id",
+            "occurrences": [
+              {
+                "req_id": "R-024",
+                "quote": "`card_id`"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "concept": "покупка, проведённая по карте",
+        "glossary_term": null,
+        "variants": [
+          {
+            "term": "покупка",
+            "occurrences": [
+              {
+                "req_id": "R-002",
+                "quote": "Проведение покупки → пересчёт"
+              },
+              {
+                "req_id": "Ф-2",
+                "quote": "дате совершения покупки"
+              },
+              {
+                "req_id": "R-003",
+                "quote": "проведена покупка"
+              },
+              {
+                "req_id": "R-005",
+                "quote": "сумму покупки в тиынах"
+              },
+              {
+                "req_id": "R-007",
+                "quote": "Провести покупку на 1 500 ₸"
+              },
+              {
+                "req_id": "R-008",
+                "quote": "Покупка 31 января в 23:58"
+              }
+            ]
+          },
+          {
+            "term": "операция",
+            "occurrences": [
+              {
+                "req_id": "R-005",
+                "quote": "идентификатор операции"
+              }
+            ]
+          },
+          {
+            "term": "событие процессинга",
+            "occurrences": [
+              {
+                "req_id": "R-006",
+                "quote": "одного события процессинга"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "concept": "push-уведомление о достижении порога",
+        "glossary_term": null,
+        "variants": [
+          {
+            "term": "push",
+            "occurrences": [
+              {
+                "req_id": "R-002",
+                "quote": "отправка push → завершение"
+              },
+              {
+                "req_id": "Ф-3",
+                "quote": "клиент получает push"
+              },
+              {
+                "req_id": "R-003",
+                "quote": "Сервис расходов → push"
+              },
+              {
+                "req_id": "R-004",
+                "quote": "передаёт push на отправку"
+              },
+              {
+                "req_id": "R-007",
+                "quote": "и один push"
+              }
+            ]
+          },
+          {
+            "term": "уведомление",
+            "occurrences": [
+              {
+                "req_id": "Ф-1",
+                "quote": "уведомление выключено"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "concept": "сумма накопленных расходов за месяц",
+        "glossary_term": null,
+        "variants": [
+          {
+            "term": "расходы",
+            "occurrences": [
+              {
+                "req_id": "R-002",
+                "quote": "пересчёт расходов"
+              },
+              {
+                "req_id": "Ф-2",
+                "quote": "В расходы входят проведённые"
+              },
+              {
+                "req_id": "R-007",
+                "quote": "Расходы 48 500 ₸"
+              },
+              {
+                "req_id": "R-009",
+                "quote": "Расходы 19 900 ₸"
+              }
+            ]
+          },
+          {
+            "term": "накопленная сумма",
+            "occurrences": [
+              {
+                "req_id": "Ф-4",
+                "quote": "накопленная сумма сохраняется"
+              }
+            ]
+          },
+          {
+            "term": "счётчик",
+            "occurrences": [
+              {
+                "req_id": "R-008",
+                "quote": "Февральский счётчик вырос"
+              },
+              {
+                "req_id": "R-009",
+                "quote": "Счётчик показывает 19 900 ₸"
+              }
+            ]
+          }
+        ]
+      }
+    ]
+  }
+}

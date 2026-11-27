@@ -1,0 +1,10 @@
+{
+  "provider": "openai_compat",
+  "model": "deepseek-flash",
+  "prompt_tokens": 1451,
+  "completion_tokens": 12,
+  "data": {
+    "contradictions": [],
+    "duplicates": []
+  }
+}

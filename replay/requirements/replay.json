@@ -1,0 +1,9 @@
+{
+  "provider": "openai_compat",
+  "model": "deepseek-chat",
+  "document": "requirements.md",
+  "document_sha256": "8c2b35d617f1629bef0871ec058658b51b2dc093b75eadb3cb59487f4e7da6b5",
+  "agent_version": "v1.0",
+  "responses": 32,
+  "created": "2026-11-27T10:15:06+00:00"
+}

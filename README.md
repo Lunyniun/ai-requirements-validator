@@ -222,7 +222,8 @@ validator/              агент
   templates/            шаблоны отчёта (Markdown, HTML)
 input/                  сюда кладётся проверяемый документ (не коммитится)
 replay/                 сохранённые ответы LLM для воспроизведения без ключа
-examples/               примеры отчётов (MD + HTML)
+examples/               примеры отчётов (MD + HTML + JSON); requirements/ — по документу организаторов
+                        (python -m validator input/requirements.md output/report.md --replay replay/requirements)
 tests/                  тесты (pytest) и фикстуры с эталонами; holdout/ — для слепого прогона
 scripts/                eval.py (качество), export_replay.py, генераторы фикстур
 ```
