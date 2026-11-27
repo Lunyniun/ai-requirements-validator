@@ -142,8 +142,15 @@ def test_passport_from_cache(result):
         st.models_seen, st.cache_hits = [], 5
         rows = dict(report.passport(result))
         assert rows["Фактическая модель (ответ API)"].startswith("из кэша")
+        assert rows["Температура"] == "0"
     finally:
         st.models_seen, st.cache_hits = saved
+
+
+def test_provider_label():
+    assert report.provider_label("openai_compat", "deepseek-chat") == "DeepSeek (OpenAI-совместимый API)"
+    assert report.provider_label("openai_compat", "gpt-4o-mini").startswith("OpenAI-совместимый провайдер")
+    assert report.provider_label("gemini", "gemini-2.5-flash") == "Google Gemini"
 
 
 def test_cell_and_link_refs():

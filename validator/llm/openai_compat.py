@@ -9,6 +9,7 @@ import openai
 from pydantic import BaseModel
 
 from .base import (
+    TEMPERATURE,
     LLMAuthError,
     LLMClient,
     LLMError,
@@ -46,7 +47,7 @@ class OpenAICompatClient(LLMClient):
             resp = self._client.chat.completions.create(
                 model=self.model,
                 messages=api_messages,  # type: ignore[arg-type]
-                temperature=0,
+                temperature=TEMPERATURE,
                 response_format={"type": "json_object"},
             )
         except openai.APIStatusError as exc:

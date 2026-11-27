@@ -31,6 +31,7 @@ MAX_ATTEMPTS = 3  # попыток при невалидном ответе (JSO
 MAX_TRANSIENT_ATTEMPTS = 6  # попыток при 429/5xx/сети — при параллельных запросах лимиты провайдера вероятнее
 BASE_DELAY_S = 2.0
 MAX_DELAY_S = 30.0
+TEMPERATURE = 0  # во всех вызовах LLM (пишется и в паспорт отчёта)
 DEFAULT_CONCURRENCY = 4  # одновременных запросов к API (env LLM_MAX_CONCURRENCY)
 
 

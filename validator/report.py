@@ -19,6 +19,7 @@ import markdown as md_lib
 from jinja2 import Environment, FileSystemLoader, StrictUndefined
 
 from .criteria import CRITERIA, SEVERITY_RANK
+from .llm.base import TEMPERATURE
 from .models import NO_DOC_ID, Requirement, Violation
 from .pipeline import AnalysisResult
 from .segmenter import ID_CORE
@@ -265,9 +266,10 @@ def passport(res: AnalysisResult) -> list[tuple[str, str]]:
         ("Страниц", pages),
         ("SHA-256 (первые 12)", f"`{res.sha256[:12]}`"),
         ("Дата и время проверки", _when(res)),
-        ("Провайдер LLM", res.provider),
+        ("Провайдер LLM", provider_label(res.provider, res.requested_model)),
         ("Запрошенная модель", f"`{res.requested_model}`"),
         ("Фактическая модель (ответ API)", actual),
+        ("Температура", str(TEMPERATURE)),
         ("Версия агента", f"`{res.agent_version}`"),
         ("Вызовов LLM (API / из кэша)", f"{st.calls} / {st.cache_hits}"),
         ("Повторов запросов", str(st.retries + res.single_stats.quote_retries + res.set_stats.quote_retries)),
@@ -278,6 +280,16 @@ def passport(res: AnalysisResult) -> list[tuple[str, str]]:
                              "modal": "по модальным глаголам (без LLM)"}[res.seg.method]),
         ("Время работы", f"{res.duration_s:.1f} с"),
     ]
+
+
+def provider_label(provider: str, model: str) -> str:
+    """Понятное имя провайдера: openai_compat + deepseek-* → «DeepSeek (OpenAI-совместимый API)»."""
+    if provider == "gemini":
+        return "Google Gemini"
+    if provider == "openai_compat":
+        name = "DeepSeek" if model.lower().startswith("deepseek") else "OpenAI-совместимый провайдер"
+        return f"{name} (OpenAI-совместимый API)"
+    return provider
 
 
 def _when(res: AnalysisResult) -> str:
@@ -367,6 +379,7 @@ def to_json(res: AnalysisResult) -> dict[str, Any]:
             "document": res.doc.name, "path": str(res.path), "format": res.doc.format, "size_bytes": res.file_size,
             "pages": len(res.doc.pages) if res.doc.has_pages else None, "sha256": res.sha256,
             "run_at": res.started_at.isoformat(), "provider": res.provider, "requested_model": res.requested_model,
+            "temperature": TEMPERATURE,
             "models_seen": st.models_seen, "agent_version": res.agent_version, "duration_s": round(res.duration_s, 2),
             "llm": st.as_dict(), "dropped_quotes": res.dropped_quotes, "segmentation_method": res.seg.method,
         },

@@ -71,7 +71,10 @@ loader.load_document        файл -> Document (текст + страницы)
 - Паспорт: при ответах из кэша/replay фактическая модель берётся из сохранённых файлов (`stats.cached_models`).
 - **Паспорт отчёта:** указывать и запрошенную модель (`settings.model`, напр. `deepseek-chat`),
   и фактическую из `client.stats.models_seen` (API DeepSeek на `deepseek-chat` отвечает `deepseek-flash`).
-  Если всё взято из кэша и `models_seen` пуст — писать «из кэша»; также выводить calls/cache_hits/токены.
+  Если всё взято из кэша и `models_seen` пуст — писать «из кэша»; также выводить calls/cache_hits/токены,
+  провайдер понятным именем (`report.provider_label`: «DeepSeek (OpenAI-совместимый API)») и температуру
+  (`llm.base.TEMPERATURE`). Эти же данные — в блоке «Модель анализа» в начале README (организаторы API не
+  запускают, им нужно только знать модель); при смене модели обновить оба места.
 
 ## Загрузка и сегментация
 - `loader.load_document()` → `Document`: `text` (очищенный), `pages` (диапазоны символов), `page_at(offset)`;

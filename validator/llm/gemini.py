@@ -10,6 +10,7 @@ from google.genai import types
 from pydantic import BaseModel
 
 from .base import (
+    TEMPERATURE,
     LLMAuthError,
     LLMClient,
     LLMError,
@@ -37,7 +38,7 @@ class GeminiClient(LLMClient):
         ]
         config = types.GenerateContentConfig(
             system_instruction=system,
-            temperature=0,
+            temperature=TEMPERATURE,
             response_mime_type="application/json",
             response_schema=schema,
         )
