@@ -13,6 +13,8 @@
   --accent: #614998; /* фирменный цвет BCC HUB */
   --accent-hover: #6d54a8;
   --accent-soft: rgba(97, 73, 152, 0.1);
+  --ring: rgba(97, 73, 152, 0.42); /* фиолетовый контур карточек */
+  --ring-glow: 0 0 0 4px rgba(97, 73, 152, 0.05), 0 8px 24px rgba(97, 73, 152, 0.06);
   --button: #614998;
   --button-hover: #6d54a8;
   --red: #ff3b30;
@@ -49,6 +51,8 @@
     --accent: #a08ad6;
     --accent-hover: #b09ce0;
     --accent-soft: rgba(160, 138, 214, 0.18);
+    --ring: rgba(160, 138, 214, 0.45);
+    --ring-glow: 0 0 0 4px rgba(160, 138, 214, 0.06), 0 8px 24px rgba(0, 0, 0, 0.4);
     --button: #7158b8;
     --button-hover: #7d65c4;
     --mark: rgba(255, 214, 10, 0.36);
@@ -724,3 +728,11 @@ main { position: relative; }
   .screen.is-entering, .result > *, .panel.is-active { animation: none; }
   .fill, .segmented-thumb, .sheet, .scrim, .drop, .primary, .chip, .pill, .close, .secondary, .row { transition: none; }
 }
+
+/* фирменный контур: зона загрузки, метрики, карточки списков */
+.drop, .metric, .card {
+  border: 1.5px solid var(--ring);
+  box-shadow: var(--ring-glow);
+}
+.drop:focus-within { outline: 0; border-color: var(--accent); }
+@media (hover: hover) { .drop:hover { border-color: color-mix(in srgb, var(--accent) 50%, transparent); } }
