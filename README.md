@@ -80,9 +80,11 @@ pip install -r requirements.txt
 
 > Ключ для проверки передаётся организаторам отдельно вместе с заявкой.
 
-**Запуск — одна команда:**
+**Запуск — одна команда.** Положите выданный документ в папку `input/` (её содержимое в git не попадает) и выполните:
 
 ```bash
+python -m validator input/<документ>.pdf output/report.md
+# на тестовом документе из репозитория:
 python -m validator tests/fixtures/sample_requirements.pdf output/report.md
 ```
 
@@ -202,6 +204,7 @@ validator/              агент
   prompts/              промпты
   data/                 словари правил, чек-лист полноты
   templates/            шаблоны отчёта (Markdown, HTML)
+input/                  сюда кладётся проверяемый документ (не коммитится)
 replay/                 сохранённые ответы LLM для воспроизведения без ключа
 examples/               примеры отчётов (MD + HTML)
 tests/                  тесты (pytest) и фикстуры с эталонами; holdout/ — для слепого прогона
