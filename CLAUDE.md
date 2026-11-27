@@ -196,6 +196,17 @@ loader.load_document        файл -> Document (текст + страницы)
   ложных 0. Слепой прогон holdout до исправлений: 59/62, 3 ложных. Дефекты, добавленные в эталон после ревью,
   помечены полем `note`. Противоречие по требованию засчитывается и парой набора S-xx, включающей требование.
 
+## Веб-интерфейс (`validator/web/`)
+- `python -m validator.web` → http://localhost:8000; FastAPI + Jinja2 + чистые HTML/CSS/JS (`static/app.css`, `app.js`),
+  без сборки. CLI не зависит от веба. `create_app(workdir)`: задачи в памяти, файлы и отчёты — во временной папке.
+- API: `POST /api/jobs` (файл) → поток в фоне, `GET /api/jobs/{id}/events` — SSE (`stage` 1–6 по строкам «[k/6]»,
+  `batch` по «пачка i/n», `done`/`error` со спокойным текстом), `/report` — report.json, `/download/{md|html|json}`.
+  `POST /api/example` — `input/requirements.md` через `replay/requirements`, иначе копия `examples/requirements`.
+- Интерфейс строится из report.json (не из HTML-отчёта). Дизайн: системный шрифт, #fbfbfd/#1d1d1f, акцент #0071e3,
+  тёмная тема по prefers-color-scheme, анимации только transform/opacity ≤300 мс, prefers-reduced-motion.
+  Без эмодзи и маркетинговых подписей. `make_llm` подменяется в тестах (`tests/test_web.py`).
+- Скриншоты для README — `docs/img/`.
+
 ## Сдача
 - Провайдер по умолчанию — DeepSeek (OpenAI-совместимый); Gemini — альтернатива, на живом API не проверялся.
 - `requirements.txt` — только агент, версии `==`; `requirements-dev.txt` — + pytest, fpdf2.

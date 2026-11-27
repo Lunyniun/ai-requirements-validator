@@ -1,0 +1,127 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="color-scheme" content="light dark">
+<meta name="theme-color" content="#fbfbfd" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#000000" media="(prefers-color-scheme: dark)">
+<title>Проверка ТЗ</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%230071e3'/%3E%3Cpath d='M10 16.5l4 4 8-9' stroke='white' stroke-width='2.6' fill='none' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E">
+<link rel="stylesheet" href="/static/app.css">
+</head>
+<body class="is-home">
+<header class="bar">
+  <div class="bar-inner">
+    <a class="wordmark" href="/" data-action="home">Проверка ТЗ</a>
+    <button class="bar-btn" type="button" data-action="home" hidden>Новая проверка</button>
+  </div>
+</header>
+
+<main>
+  <!-- 1. Загрузка -->
+  <section class="screen is-active" id="s-upload" aria-labelledby="t-upload">
+    <div class="upload">
+      <h1 class="title" id="t-upload">Проверка ТЗ</h1>
+      <p class="subtitle">ISO/IEC/IEEE 29148 · IEEE 830</p>
+
+      <label class="drop" id="drop">
+        <input type="file" id="file" accept=".pdf,.docx,.md,.txt" hidden>
+        <span class="drop-empty">
+          <svg class="drop-icon" viewBox="0 0 48 48" aria-hidden="true"><path d="M14 6h14l10 10v24a2 2 0 0 1-2 2H14a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2z"/><path d="M28 6v10h10"/><path d="M24 34V22m-5 5 5-5 5 5"/></svg>
+          <span class="drop-text">Перетащите документ сюда</span>
+          <span class="drop-hint">или <span class="link">выберите файл</span></span>
+          <span class="drop-formats">{{ formats }}</span>
+        </span>
+        <span class="drop-file" hidden>
+          <svg class="drop-icon is-small" viewBox="0 0 48 48" aria-hidden="true"><path d="M14 6h14l10 10v24a2 2 0 0 1-2 2H14a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2z"/><path d="M28 6v10h10"/></svg>
+          <span class="drop-name" id="file-name"></span>
+          <span class="drop-hint" id="file-size"></span>
+        </span>
+      </label>
+
+      <button class="primary" id="run" type="button" disabled>Проверить</button>
+      <div class="notice" id="upload-error" role="alert" hidden></div>
+      <button class="text-link" id="example" type="button">Открыть пример</button>
+    </div>
+  </section>
+
+  <!-- 2. Прогресс -->
+  <section class="screen" id="s-progress" aria-live="polite">
+    <div class="progress">
+      <p class="progress-file" id="p-file"></p>
+      <div class="track" aria-hidden="true"><div class="fill" id="p-fill"></div></div>
+      <div class="progress-row">
+        <span id="p-stage">Загрузка</span>
+        <span class="muted tnum" id="p-step">1 из 6</span>
+      </div>
+      <div class="notice" id="progress-error" role="alert" hidden></div>
+      <button class="secondary" id="p-back" type="button" data-action="home" hidden>Выбрать другой файл</button>
+    </div>
+  </section>
+
+  <!-- 3. Результат -->
+  <section class="screen" id="s-result">
+    <div class="result">
+      <div class="verdict">
+        <h1 class="verdict-title"><span class="dot dot-lg" id="v-dot"></span><span id="v-title"></span></h1>
+        <p class="verdict-reason" id="v-reason"></p>
+        <p class="verdict-doc muted" id="v-doc"></p>
+      </div>
+
+      <div class="metrics" id="metrics"></div>
+
+      <div class="segmented" role="tablist" aria-label="Раздел отчёта" id="tabs">
+        <span class="segmented-thumb" aria-hidden="true"></span>
+        <button role="tab" aria-selected="true" data-tab="reqs">Требования</button>
+        <button role="tab" aria-selected="false" data-tab="set">Набор</button>
+        <button role="tab" aria-selected="false" data-tab="aspects">Полнота</button>
+      </div>
+
+      <div class="panel is-active" id="tab-reqs" role="tabpanel">
+        <div class="toolbar">
+          <div class="chips" id="chips" role="group" aria-label="Фильтр по критичности"></div>
+          <label class="search">
+            <svg viewBox="0 0 20 20" aria-hidden="true"><circle cx="8.5" cy="8.5" r="5.5"/><path d="m13 13 4 4"/></svg>
+            <input type="search" id="q" placeholder="Поиск" autocomplete="off" aria-label="Поиск по требованиям">
+          </label>
+        </div>
+        <ul class="list card" id="req-list"></ul>
+        <p class="empty muted" id="req-empty" hidden>Ничего не найдено</p>
+      </div>
+
+      <div class="panel" id="tab-set" role="tabpanel"></div>
+      <div class="panel" id="tab-aspects" role="tabpanel"></div>
+
+      <footer class="meta">
+        <dl class="meta-list" id="meta"></dl>
+        <div class="downloads">
+          <span class="muted">Скачать</span>
+          <a class="pill" id="dl-md" download>MD</a>
+          <a class="pill" id="dl-html" download>HTML</a>
+          <a class="pill" id="dl-json" download>JSON</a>
+        </div>
+      </footer>
+    </div>
+  </section>
+</main>
+
+<div class="scrim" id="scrim" hidden></div>
+<aside class="sheet" id="sheet" role="dialog" aria-modal="true" aria-labelledby="sh-id" hidden>
+  <div class="sheet-grip" aria-hidden="true"></div>
+  <div class="sheet-head">
+    <div>
+      <h2 class="sheet-id" id="sh-id"></h2>
+      <p class="muted sheet-sec" id="sh-sec"></p>
+    </div>
+    <button class="close" id="sh-close" type="button" aria-label="Закрыть">
+      <svg viewBox="0 0 20 20" aria-hidden="true"><path d="m5 5 10 10M15 5 5 15"/></svg>
+    </button>
+  </div>
+  <div class="sheet-body" id="sh-body"></div>
+</aside>
+
+<script>window.STAGES = {{ stages|tojson }};</script>
+<script src="/static/app.js" defer></script>
+</body>
+</html>
