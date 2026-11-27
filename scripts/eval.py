@@ -78,7 +78,8 @@ def main() -> int:
     print("-" * len(hdr))
     print(f"{'ВСЕГО':26} {'':>10} {pct(tot[0], tot[1]):>12} {f'{tot[2]}/{tot[3]}':>8} {pct(tot[4], tot[5]):>12} "
           f"{tot[6]:>7}")
-    print("* — часть требований эталона не найдена при разбиении")
+    if any(sc.unresolved for _, sc, _ in rows):
+        print("* — часть требований эталона не найдена при разбиении")
     if llm is not None:
         print(f"API: вызовов {llm.stats.calls}, из кэша {llm.stats.cache_hits}, токенов {llm.stats.total_tokens}")
     return 0

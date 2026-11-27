@@ -49,6 +49,10 @@ class LLMAuthError(LLMError):
     """401/403: неверный ключ или нет доступа к модели."""
 
 
+class LLMReplayMissError(LLMError):
+    """Режим --replay: в папке нет сохранённого ответа на этот запрос."""
+
+
 class TransientLLMError(Exception):
     """429/5xx/сетевые сбои — имеет смысл повторить. retry_after — пауза из заголовка Retry-After, с."""
 
@@ -84,6 +88,7 @@ class LLMStats:
     prompt_tokens: int = 0
     completion_tokens: int = 0
     models_seen: list[str] = field(default_factory=list)
+    cached_models: list[str] = field(default_factory=list)  # модели, давшие ответы, взятые из кэша/replay
 
     @property
     def total_tokens(self) -> int:
@@ -109,6 +114,7 @@ class LLMClient(ABC):
         max_transient_attempts: int = MAX_TRANSIENT_ATTEMPTS,
         base_delay: float = BASE_DELAY_S,
         max_concurrency: Optional[int] = None,
+        replay_only: bool = False,
     ) -> None:
         self.model = model
         self.cache_dir = Path(cache_dir) if cache_dir else None
@@ -120,6 +126,10 @@ class LLMClient(ABC):
             env = os.getenv("LLM_MAX_CONCURRENCY", "").strip()
             max_concurrency = int(env) if env.isdigit() and int(env) > 0 else DEFAULT_CONCURRENCY
         self.max_concurrency = max_concurrency
+        self.replay_only = replay_only  # только ответы из cache_dir, без обращения к API
+        if replay_only:
+            self.use_cache = self.cache_dir is not None
+        self.used_keys: set[str] = set()  # ключи кэша, запрошенные за прогон (для scripts/export_replay.py)
         self.stats = LLMStats()
         self._lock = threading.Lock()
         self._slots = threading.BoundedSemaphore(max_concurrency)
@@ -150,16 +160,27 @@ class LLMClient(ABC):
         schema_json = json.dumps(schema.model_json_schema(), ensure_ascii=False, sort_keys=True)
         key = self._cache_key(system, user, schema_json)
 
-        cached = self._cache_get(key)
-        if cached is not None:
+        with self._lock:
+            self.used_keys.add(key)
+        payload = self._cache_payload(key)
+        if payload is not None:
             try:
-                data = schema.model_validate(cached).model_dump(mode="json")
+                data = schema.model_validate(payload["data"]).model_dump(mode="json")
                 if validate is None or validate(data) is None:
                     with self._lock:
                         self.stats.cache_hits += 1
+                        model = payload.get("model")
+                        if model and model not in self.stats.cached_models:
+                            self.stats.cached_models.append(model)
                     return data
-            except ValidationError:
+            except (ValidationError, KeyError, TypeError):
                 pass  # схема поменялась — кэш устарел, идём в API
+        if self.replay_only:
+            raise LLMReplayMissError(
+                f"В папке воспроизведения {self.cache_dir} нет ответа на запрос {key[:12]}…: папка создана для другого "
+                "документа или другой версии агента (промпты изменились). Пересоздайте её: "
+                "python scripts/export_replay.py <документ>."
+            )
 
         messages = [Message("user", user)]
         last_error = ""
@@ -259,16 +280,21 @@ class LLMClient(ABC):
         assert self.cache_dir is not None
         return self.cache_dir / key[:2] / f"{key}.json"
 
-    def _cache_get(self, key: str) -> Optional[dict[str, Any]]:
+    def _cache_payload(self, key: str) -> Optional[dict[str, Any]]:
         if not self.use_cache:
             return None
         path = self._cache_path(key)
         if not path.is_file():
             return None
         try:
-            return json.loads(path.read_text(encoding="utf-8"))["data"]
-        except (OSError, ValueError, KeyError):
+            payload = json.loads(path.read_text(encoding="utf-8"))
+            return payload if isinstance(payload, dict) and "data" in payload else None
+        except (OSError, ValueError):
             return None
+
+    def _cache_get(self, key: str) -> Optional[dict[str, Any]]:
+        payload = self._cache_payload(key)
+        return payload["data"] if payload else None
 
     def _cache_put(self, key: str, data: dict[str, Any], raw: RawResponse) -> None:
         if not self.use_cache:

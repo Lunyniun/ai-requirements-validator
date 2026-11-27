@@ -185,3 +185,45 @@ def test_cli_end_to_end(tmp_path, monkeypatch, capsys):
     assert out.is_file() and out.with_suffix(".html").is_file() and out.with_suffix(".json").is_file()
     err = capsys.readouterr().err
     assert "[1/6]" in err and "[6/6]" in err and "Вердикт" in err
+
+
+# ---------------------------------------------------------------- воспроизведение без ключа
+
+ROOT = Path(__file__).resolve().parents[1]
+
+
+def test_cli_replay_without_key(tmp_path, monkeypatch):
+    for var in ("OPENAI_COMPAT_API_KEY", "GEMINI_API_KEY", "LLM_PROVIDER", "LLM_MODEL"):
+        monkeypatch.delenv(var, raising=False)
+    monkeypatch.setattr("validator.config.load_dotenv", lambda **_: None)
+    monkeypatch.setattr("validator.llm.openai_compat.OpenAICompatClient._request",
+                        lambda *a, **k: pytest.fail("в режиме --replay API вызываться не должен"))
+    out = tmp_path / "report.md"
+    code = cli.main([str(FIX / "sample_requirements.pdf"), str(out), "--replay", str(ROOT / "replay" / "sample_requirements")])
+    assert code == 0
+    data = json.loads(out.with_suffix(".json").read_text(encoding="utf-8"))
+    assert data["passport"]["llm"]["calls"] == 0 and data["passport"]["llm"]["cache_hits"] > 0
+    assert "из кэша" in out.read_text(encoding="utf-8")
+
+
+def test_cli_replay_missing_answers(tmp_path):
+    folder = tmp_path / "replay"
+    folder.mkdir()
+    (folder / "replay.json").write_text('{"provider": "openai_compat", "model": "deepseek-chat"}', encoding="utf-8")
+    code = cli.main([str(FIX / "sample_requirements.pdf"), str(tmp_path / "r.md"), "--replay", str(folder)])
+    assert code == 7
+
+
+def test_cli_replay_not_a_folder(tmp_path):
+    assert cli.main([str(FIX / "sample_requirements.pdf"), str(tmp_path / "r.md"), "--replay", str(tmp_path)]) == 7
+
+
+def test_replay_folder_has_no_secrets():
+    sys_path = str(ROOT / "scripts")
+    import sys
+
+    sys.path.insert(0, sys_path)
+    from export_replay import scan_secrets
+
+    for folder in (ROOT / "replay").iterdir():
+        assert scan_secrets(folder, []) == [], folder

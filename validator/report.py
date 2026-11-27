@@ -249,6 +249,10 @@ def passport(res: AnalysisResult) -> list[tuple[str, str]]:
     st = res.llm_stats
     if st.models_seen:
         actual = ", ".join(st.models_seen)
+        if st.cache_hits:
+            actual += " (часть ответов — из кэша)"
+    elif st.cached_models:
+        actual = f"{', '.join(st.cached_models)} — из кэша (все ответы сохранены ранее, API не вызывался)"
     elif st.cache_hits:
         actual = "из кэша (все ответы взяты из кэша, API не вызывался)"
     else:

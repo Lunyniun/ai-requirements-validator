@@ -1,0 +1,5 @@
+# Одинаковые переводы строк на всех ОС: тексты фикстур и ответы replay должны совпадать байт в байт
+* text=auto eol=lf
+*.pdf binary
+*.docx binary
+*.png binary

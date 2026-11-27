@@ -10,6 +10,7 @@ from .base import (
     LLMClient,
     LLMError,
     LLMPaymentError,
+    LLMReplayMissError,
     LLMStats,
 )
 
@@ -20,6 +21,7 @@ __all__ = [
     "LLMError",
     "LLMAuthError",
     "LLMPaymentError",
+    "LLMReplayMissError",
 ]
 
 

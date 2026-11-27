@@ -28,6 +28,9 @@ def build_parser() -> argparse.ArgumentParser:
     parser.add_argument("--model", help="Модель LLM (по умолчанию — из .env)")
     parser.add_argument("--no-cache", action="store_true", help="не брать ответы LLM из кэша")
     parser.add_argument("--html", action="store_true", help="дополнительно сохранить HTML-версию отчёта рядом")
+    parser.add_argument("--replay", type=Path, metavar="ПАПКА",
+                        help="воспроизведение без ключа и без API: ответы LLM только из папки "
+                             "(создаётся scripts/export_replay.py), например replay/sample_requirements")
     parser.add_argument("--version", action="version", version=f"%(prog)s {__version__}")
     return parser
 
@@ -48,27 +51,44 @@ def main(argv: Optional[Sequence[str]] = None) -> int:
               file=sys.stderr)
         return 1
 
-    try:
-        settings = load_settings(provider=args.provider, model=args.model)
-    except ConfigError as exc:
-        print(f"Ошибка конфигурации: {exc}", file=sys.stderr)
-        return 2
-
     from . import report
-    from .llm import LLMAuthError, LLMError, LLMPaymentError, get_client
+    from .llm import LLMAuthError, LLMError, LLMPaymentError, LLMReplayMissError, get_client
     from .pipeline import run
 
     def progress(msg: str) -> None:
         print(msg, file=sys.stderr, flush=True)
 
+    base_url = ""
+    if args.replay is not None:
+        from .llm.replay import load_replay
+
+        try:
+            llm = load_replay(args.replay)
+        except LLMError as exc:
+            print(f"Ошибка: {exc}", file=sys.stderr)
+            return 7
+        provider, model = llm.provider, llm.model
+        mode = f", воспроизведение из {args.replay} без обращения к API"
+    else:
+        try:
+            settings = load_settings(provider=args.provider, model=args.model)
+        except ConfigError as exc:
+            print(f"Ошибка конфигурации: {exc}", file=sys.stderr)
+            return 2
+        provider, model, base_url = settings.provider, settings.model, settings.openai_compat_base_url
+        llm = get_client(settings, use_cache=not args.no_cache)
+        mode = ", без кэша" if args.no_cache else ""
+
     progress(f"Валидатор ТЗ {__version__}: {args.input.name} → {args.output} "
-             f"(провайдер {settings.provider}, модель {settings.model}{', без кэша' if args.no_cache else ''})")
-    llm = get_client(settings, use_cache=not args.no_cache)
+             f"(провайдер {provider}, модель {model}{mode})")
     try:
-        result = run(args.input, llm, provider=settings.provider, model=settings.model, progress=progress)
+        result = run(args.input, llm, provider=provider, model=model, progress=progress)
+    except LLMReplayMissError as exc:
+        print(f"Ошибка воспроизведения: {exc}", file=sys.stderr)
+        return 7
     except LLMPaymentError as exc:
         print(f"Ошибка: у провайдера LLM закончился баланс (402). Пополните баланс "
-              f"{'DeepSeek' if 'deepseek' in settings.openai_compat_base_url else 'провайдера'} и повторите. "
+              f"{'DeepSeek' if 'deepseek' in base_url else 'провайдера'} и повторите. "
               f"Подробности: {exc}", file=sys.stderr)
         return 4
     except LLMAuthError as exc:

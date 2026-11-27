@@ -1,0 +1,4 @@
+# Разработка: тесты и генерация тестовых фикстур (scripts/build_*.py)
+-r requirements.txt
+pytest==9.2.0
+fpdf2==2.9.0

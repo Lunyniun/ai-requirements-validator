@@ -4,7 +4,7 @@
 AI-агент статической проверки качества документа требований (ТЗ) до начала разработки.
 Агент **не обучается** — использует готовую LLM по API (DeepSeek через OpenAI-совместимый API или Gemini).
 
-Запуск — одна команда: `python -m validator <путь_к_ТЗ> <путь_к_отчёту> [--provider] [--model] [--no-cache] [--html]`
+Запуск — одна команда: `python -m validator <путь_к_ТЗ> <путь_к_отчёту> [--provider] [--model] [--no-cache] [--html] [--replay ПАПКА]`
 
 ### Вход
 Документ требований: основной формат **PDF**, также DOCX, MD, TXT.
@@ -45,7 +45,7 @@ loader.load_document        файл -> Document (текст + страницы)
 ```
 Оркестрация — `pipeline.run(path, llm, provider=, model=, progress=)` → `AnalysisResult`; `cli.main` печатает
 прогресс по этапам [1/6]…[6/6] в stderr. Коды выхода: 1 — файл/формат, 2 — конфигурация, 4 — 402 (пополнить баланс),
-5 — 401/403, 6 — прочая ошибка LLM.
+5 — 401/403, 6 — прочая ошибка LLM, 7 — нет ответа/папки для `--replay`.
 Модули: `validator/` — `cli.py`, `config.py`, `models.py`, `loader.py`, `segmenter.py`, `rules.py`,
 `quote_verify.py`, `checks_single.py`, `checks_set.py`, `pipeline.py`, `report.py`, `llm/` (`base.py`, `openai_compat.py`, `gemini.py`),
 `prompts/` (тексты промптов), `templates/` (шаблоны отчёта). Тестовые ТЗ — `tests/fixtures/`.
@@ -63,6 +63,12 @@ loader.load_document        файл -> Document (текст + страницы)
 - 402 → `LLMPaymentError` (не повторяется), 401/403 → `LLMAuthError`.
 - Подклассы (`openai_compat.py`, `gemini.py`) реализуют только `_request()`.
 - Проверка связи: `python -m validator.llm.selftest` (в обход кэша; `--cache` — с кэшем).
+- **Воспроизведение без ключа:** `--replay replay/<документ>` → `llm/replay.py:ReplayClient` (`replay_only=True`):
+  ответы только из папки (формат cache/), провайдер и модель — из `replay.json` (входят в ключ кэша), промах →
+  `LLMReplayMissError` (код 7). Папку создаёт `scripts/export_replay.py <документ>`: прогон пайплайном, копирование
+  файлов из `llm.used_keys`, проверка на секреты (`scan_secrets`), контрольное воспроизведение. Любая правка промптов,
+  схем или контекста запросов делает replay-папки устаревшими — пересоздать и обновить `examples/`.
+- Паспорт: при ответах из кэша/replay фактическая модель берётся из сохранённых файлов (`stats.cached_models`).
 - **Паспорт отчёта:** указывать и запрошенную модель (`settings.model`, напр. `deepseek-chat`),
   и фактическую из `client.stats.models_seen` (API DeepSeek на `deepseek-chat` отвечает `deepseek-flash`).
   Если всё взято из кэша и `models_seen` пуст — писать «из кэша»; также выводить calls/cache_hits/токены.
@@ -160,9 +166,17 @@ loader.load_document        файл -> Document (текст + страницы)
   Эталон `holdout/expected_defects.json`: по файлу `n_requirements`, `clean` и `defects[].req` — фрагменты текста
   требования (код находит требование после разбиения), `must_not` — критерии, которые не должны срабатывать.
 - `large/large_120.md` — синтетика на 120 требований для замера скорости (`scripts/build_large.py`), без эталона.
-- Eval всех: `python scripts/eval.py --all [-q]`. Текущее (combined): основная 35/35, table 10/10, noid 10/10, en 7/7;
-  ложных 1 (noid R-020 «рост не более 10%» без базового значения — спорно). Противоречие по требованию
-  засчитывается и парой набора S-xx, включающей требование.
+- Eval всех: `python scripts/eval.py --all [-q]`. Текущее (combined): основная 35/35, table 10/10, noid 11/11, en 7/7,
+  ложных 0. Слепой прогон holdout до исправлений: 59/62, 3 ложных. Дефекты, добавленные в эталон после ревью,
+  помечены полем `note`. Противоречие по требованию засчитывается и парой набора S-xx, включающей требование.
+
+## Сдача
+- Провайдер по умолчанию — DeepSeek (OpenAI-совместимый); Gemini — альтернатива, на живом API не проверялся.
+- `requirements.txt` — только агент, версии `==`; `requirements-dev.txt` — + pytest, fpdf2.
+- `replay/sample_requirements/` + `examples/{sample_requirements,holdout_table}/report.{md,html,json}` — сдаваемые
+  артефакты; `examples/sample_requirements` генерируется командой с `--replay` и должен совпадать с ней
+  (кроме даты, времени работы и версии агента в паспорте). `output/` и `cache/` — в .gitignore.
+- Тег версии ставится после прогона на документе организаторов.
 
 ## Правила
 - **LLM отвечает только строгим JSON** по заданной схеме; ответ валидируется pydantic-моделями (`models.py`). Невалидный ответ — повтор/ошибка, не «как-нибудь распарсить».
