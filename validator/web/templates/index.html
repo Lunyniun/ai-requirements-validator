@@ -58,9 +58,17 @@
     <div class="progress">
       <p class="progress-file" id="p-file"></p>
       <div class="track" aria-hidden="true"><div class="fill" id="p-fill"></div></div>
-      <div class="progress-row">
-        <span id="p-stage">Загрузка</span>
-        <span class="muted tnum" id="p-step">1 из 6</span>
+      <div class="live">
+        <ol class="steps" id="steps">
+          {% for s in stages %}<li class="step" data-step="{{ loop.index }}"><span class="step-mark" aria-hidden="true"><svg viewBox="0 0 16 16"><path d="m4 8.5 2.5 2.5L12 5.5"/></svg></span>{{ s }}</li>{% endfor %}
+        </ol>
+        <div class="feed-card card">
+          <div class="counters">
+            <div><span class="counter tnum" id="c-reqs">0</span><span class="counter-label">требований</span></div>
+            <div><span class="counter tnum" id="c-found">0</span><span class="counter-label">нарушений найдено</span></div>
+          </div>
+          <ul class="feed" id="feed" aria-hidden="true"></ul>
+        </div>
       </div>
       <div class="notice" id="progress-error" role="alert" hidden></div>
       <button class="secondary" id="p-back" type="button" data-action="home" hidden>Выбрать другой файл</button>
@@ -80,9 +88,21 @@
 
       <div class="segmented" role="tablist" aria-label="Раздел отчёта" id="tabs">
         <span class="segmented-thumb" aria-hidden="true"></span>
+        <button role="tab" aria-selected="false" data-tab="doc" hidden>Документ</button>
         <button role="tab" aria-selected="true" data-tab="reqs">Требования</button>
+        <button role="tab" aria-selected="false" data-tab="map">Карта</button>
         <button role="tab" aria-selected="false" data-tab="set">Набор</button>
         <button role="tab" aria-selected="false" data-tab="aspects">Полнота</button>
+      </div>
+
+      <div class="panel" id="tab-doc" role="tabpanel">
+        <div class="legend">
+          <span><i class="sw critical"></i>Критично</span><span><i class="sw major"></i>Существенно</span><span><i class="sw minor"></i>Незначительно</span><span><i class="sw link"></i>Противоречие</span>
+        </div>
+        <div class="doc-card card">
+          <article class="doc" id="doc"></article>
+          <svg class="gutter" id="gutter" aria-hidden="true"></svg>
+        </div>
       </div>
 
       <div class="panel is-active" id="tab-reqs" role="tabpanel">
@@ -93,8 +113,15 @@
             <input type="search" id="q" placeholder="Поиск" autocomplete="off" aria-label="Поиск по требованиям">
           </label>
         </div>
+        <div class="section-filter" id="sec-filter" hidden><span id="sec-filter-name"></span><button type="button" class="close" id="sec-filter-x" aria-label="Сбросить фильтр по разделу"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="m5 5 10 10M15 5 5 15"/></svg></button></div>
         <ul class="list card" id="req-list"></ul>
         <p class="empty muted" id="req-empty" hidden>Ничего не найдено</p>
+      </div>
+
+      <div class="panel" id="tab-map" role="tabpanel">
+        <div id="map"></div>
+        <h2 class="group-title">Противоречия между требованиями</h2>
+        <div class="card arcs-card"><svg class="arcs" id="arcs" role="img" aria-label="Граф противоречий"></svg></div>
       </div>
 
       <div class="panel" id="tab-set" role="tabpanel"></div>
@@ -107,12 +134,14 @@
           <a class="pill" id="dl-md" download>MD</a>
           <a class="pill" id="dl-html" download>HTML</a>
           <a class="pill" id="dl-json" download>JSON</a>
+          <a class="pill" id="dl-csv" download title="Дефекты таблицей для Excel и Jira">CSV</a>
         </div>
       </footer>
     </div>
   </section>
 </main>
 
+<div class="tip" id="tip" role="tooltip" hidden></div>
 <div class="scrim" id="scrim" hidden></div>
 <aside class="sheet" id="sheet" role="dialog" aria-modal="true" aria-labelledby="sh-id" hidden>
   <div class="sheet-grip" aria-hidden="true"></div>

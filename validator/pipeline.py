@@ -137,8 +137,15 @@ def link_set_duplicates(doc: Document, seg: SegmentationResult, req_vs: list[Vio
     return linked
 
 
-def run(path: Path, llm: LLMClient, *, provider: str, model: str, progress: Optional[Progress] = None) -> AnalysisResult:
+def run(path: Path, llm: LLMClient, *, provider: str, model: str, progress: Optional[Progress] = None,
+        events: Optional[Callable[[str, dict], None]] = None) -> AnalysisResult:
+    """events(вид, данные) — необязательные структурированные события для живого прогресса (веб);
+    CLI их не использует."""
     say = progress or (lambda _msg: None)
+    emit = events or (lambda _kind, _data: None)
+
+    def severities(found: dict[str, list]) -> dict[str, list[str]]:
+        return {rid: [v.severity for v in vs] for rid, vs in found.items() if vs}
     t0 = time.perf_counter()
     started = datetime.now().astimezone()
 
@@ -151,19 +158,27 @@ def run(path: Path, llm: LLMClient, *, provider: str, model: str, progress: Opti
     say("[2/6] Разбиение на требования…")
     seg = segment(doc, llm)
     say(f"      требований: {len(seg.requirements)}, разделов: {len(seg.sections)} (метод: {seg.method})")
+    emit("requirements", {"items": [{"id": r.report_id, "text": r.text[:160]} for r in seg.requirements]})
 
     say("[3/6] Детерминированные правила…")
     rule_vs = rules.check(doc, seg.requirements)
     say(f"      находок правил: {len(rule_vs)}")
+    by_rule: dict[str, list] = {}
+    for v in rule_vs:
+        by_rule.setdefault(v.requirement_id, []).append(v)
+    emit("found", {"by_req": severities(by_rule)})
 
     say("[4/6] LLM-проверка каждого требования (ISO 29148 п.5.2.5, IEEE 830 п.4.3)…")
-    single = checks_single.check(doc, seg, llm, on_batch=lambda i, n: say(f"      пачка {i}/{n}"))
+    single = checks_single.check(doc, seg, llm, on_batch=lambda i, n: say(f"      пачка {i}/{n}"),
+                                 on_found=(lambda f: emit("found", {"by_req": severities(f)})) if events else None)
     merged = checks_single.merge_with_rules(rule_vs, single.violations, doc, seg)
     say(f"      нарушений по требованиям: {len(merged)}")
 
     say("[5/6] Проверка набора (ISO 29148 п.5.2.6): противоречия, терминология, полнота…")
     sres = checks_set.check(doc, seg, llm, merged)
     say(f"      нарушений набора: {len(sres.violations)}")
+    emit("set", {"count": len(sres.violations),
+                 "contradictions": sum(v.criterion == "противоречие" for v in sres.violations)})
 
     say("[6/6] Финальная проверка цитат…")
     log: list[str] = []

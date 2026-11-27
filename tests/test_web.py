@@ -83,3 +83,29 @@ def test_example_opens_without_key(client, monkeypatch):
 
 def test_unknown_job(client):
     assert client.get("/api/jobs/nope/report").status_code == 404
+
+
+def test_live_events_document_and_csv(client):
+    data = (FIX / "sample_requirements.md").read_bytes()
+    jid = client.post("/api/jobs", files={"file": ("sample_requirements.md", data, "text/markdown")}).json()["id"]
+    events = _events(client, jid)
+
+    reqs = next(e for e in events if e["type"] == "requirements")
+    assert len(reqs["items"]) == 26 and reqs["items"][0]["id"] == "FR-01"
+    found = [e for e in events if e["type"] == "found"]
+    assert found and any("FR-02" in e["by_req"] for e in found)
+    assert any(e["type"] == "set" for e in events)
+
+    doc = client.get(f"/api/jobs/{jid}/document").json()
+    assert doc["text"] and doc["sections"] and doc["marks"]
+    for m in doc["marks"]:  # каждая отметка — реальный фрагмент текста
+        assert 0 <= m["start"] < m["end"] <= len(doc["text"])
+    link = next(c for c in doc["contradictions"] if {e["req"] for e in c["ends"]} == {"FR-07", "FR-18"})
+    assert "500 000" in doc["text"][link["ends"][0]["start"]:link["ends"][0]["end"]] + \
+        doc["text"][link["ends"][1]["start"]:link["ends"][1]["end"]]
+
+    csv_resp = client.get(f"/api/jobs/{jid}/download/csv")
+    assert csv_resp.status_code == 200 and "attachment" in csv_resp.headers["content-disposition"]
+    body = csv_resp.content.decode("utf-8")
+    assert body.startswith("﻿№;Требование;")
+    assert "FR-02;" in body and "противоречие" in body

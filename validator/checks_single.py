@@ -299,8 +299,10 @@ def _dedupe(violations: list[Violation]) -> list[Violation]:
 
 
 def check(doc: Document, seg: SegmentationResult, llm: LLMClient,
-          on_batch: Optional[Callable[[int, int], None]] = None) -> SingleCheckResult:
-    """LLM-проверка всех требований документа (source='llm'). on_batch(i, n) — прогресс по пачкам."""
+          on_batch: Optional[Callable[[int, int], None]] = None,
+          on_found: Optional[Callable[[dict[str, list[Violation]]], None]] = None) -> SingleCheckResult:
+    """LLM-проверка всех требований документа (source='llm'). on_batch(i, n) — прогресс по пачкам,
+    on_found(найденное в пачке) — для живого прогресса в веб-интерфейсе."""
     system = (PROMPTS_DIR / "single.md").read_text(encoding="utf-8")
     context = build_context(doc, seg)
     # смешанный режим: короткие формулировки без ID («Целое число тенге, обе границы включены») делят с
@@ -336,10 +338,13 @@ def check(doc: Document, seg: SegmentationResult, llm: LLMClient,
                 for q in bad2.get(rid, []):
                     st.dropped_quotes += 1
                     st.note(f"{rid}: цитата не найдена в тексте требования после повтора, отброшена: «{q}»")
-        if on_batch:
+        if on_batch or on_found:
             with progress_lock:
                 done[0] += 1
-                on_batch(done[0], len(batches))
+                if on_found:
+                    on_found(found)
+                if on_batch:
+                    on_batch(done[0], len(batches))
         return found, st
 
     for found, st in llm.map(run_batch, batches):

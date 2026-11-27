@@ -205,6 +205,13 @@ loader.load_document        файл -> Document (текст + страницы)
 - Интерфейс строится из report.json (не из HTML-отчёта). Дизайн: системный шрифт, #fbfbfd/#1d1d1f, акцент #0071e3,
   тёмная тема по prefers-color-scheme, анимации только transform/opacity ≤300 мс, prefers-reduced-motion.
   Без эмодзи и маркетинговых подписей. `make_llm` подменяется в тестах (`tests/test_web.py`).
+- Живой прогресс: `pipeline.run(..., events=)` (CLI не передаёт) — `requirements` (список), `found` (по пачкам шага 6
+  через `checks_single.check(on_found=)`), `set`; клиент показывает их очередью (не быстрее ~30 мс на строку).
+- Режим «Документ»: после проверки `web/document.py` пишет `document.json` — текст, разделы, отметки (позиции цитат
+  через `quote_verify.locate`, внутри своего требования); из нарушений набора в тексте только противоречия
+  (`contradictions` — скобки на полях). `GET /api/jobs/{id}/document`; у готового примера без документа — 404, вкладки нет.
+- Карта: блоки разделов из `report.json` (`sections`, `requirements[].start`), дуги противоречий — `related_requirement_ids`.
+- `/download/csv` — `web/export.py:defects_csv` (UTF-8 BOM, «;», уникальные нарушения без see_also).
 - Скриншоты для README — `docs/img/`.
 
 ## Сдача

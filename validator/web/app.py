@@ -23,6 +23,8 @@ from jinja2 import Environment, FileSystemLoader
 
 from .. import pipeline, report
 from ..config import ConfigError, load_settings
+from . import document as document_view
+from .export import defects_csv
 
 HERE = Path(__file__).parent
 ROOT = HERE.parents[1]
@@ -116,10 +118,15 @@ def _run(job: Job, path: Path, llm_factory) -> None:
         if b:
             job.emit(type="batch", done=int(b.group(1)), total=int(b.group(2)))
 
+    def event(kind: str, data: dict) -> None:
+        job.emit(type=kind, **data)
+
     try:
         llm, provider, model = llm_factory()
-        res = pipeline.run(path, llm, provider=provider, model=model, progress=progress)
+        res = pipeline.run(path, llm, provider=provider, model=model, progress=progress, events=event)
         report.write(res, job.folder / "report.md", html=True)
+        (job.folder / "document.json").write_text(json.dumps(document_view.build(res), ensure_ascii=False),
+                                                  encoding="utf-8")
         job.emit(type="done")
     except Exception as exc:  # noqa: BLE001 — любая ошибка показывается в интерфейсе
         job.emit(type="error", message=_error_text(exc))
@@ -201,11 +208,26 @@ def create_app(workdir: Optional[Path] = None) -> FastAPI:
             raise HTTPException(404, "Отчёт ещё не готов")
         return FileResponse(path, media_type="application/json")
 
+    @app.get("/api/jobs/{jid}/document")
+    def document(jid: str) -> FileResponse:
+        path = jobs.get(jid).folder / "document.json"
+        if not path.is_file():  # готовый пример без исходного документа
+            raise HTTPException(404, "Текст документа недоступен")
+        return FileResponse(path, media_type="application/json")
+
     @app.get("/api/jobs/{jid}/download/{fmt}")
     def download(jid: str, fmt: str) -> FileResponse:
-        if fmt not in ("md", "html", "json"):
+        if fmt not in ("md", "html", "json", "csv"):
             raise HTTPException(404, "Неизвестный формат")
         job = jobs.get(jid)
+        if fmt == "csv":
+            src = job.folder / "report.json"
+            if not src.is_file():
+                raise HTTPException(404, "Отчёт ещё не готов")
+            out = job.folder / "defects.csv"
+            out.write_bytes(defects_csv(json.loads(src.read_text(encoding="utf-8"))))
+            return FileResponse(out, media_type="text/csv; charset=utf-8",
+                                filename=f"{Path(job.name).stem}-дефекты.csv")
         path = job.folder / f"report.{fmt}"
         if not path.is_file():
             raise HTTPException(404, "Отчёт ещё не готов")
