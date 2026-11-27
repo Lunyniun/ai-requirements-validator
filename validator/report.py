@@ -397,16 +397,18 @@ class Written:
 def write(res: AnalysisResult, output: Path, html: bool = False) -> Written:
     output.parent.mkdir(parents=True, exist_ok=True)
     md_text = render_markdown(res)
-    output.write_text(md_text, encoding="utf-8")
+    # всегда LF: отчёт, воспроизведённый с --replay, совпадает с examples/ байт в байт на любой ОС
+    output.write_text(md_text, encoding="utf-8", newline="\n")
     json_path = output.with_suffix(".json")
     if json_path == output:
         json_path = output.with_name(output.name + ".json")
-    json_path.write_text(json.dumps(to_json(res), ensure_ascii=False, indent=2), encoding="utf-8")
+    json_path.write_text(json.dumps(to_json(res), ensure_ascii=False, indent=2), encoding="utf-8", newline="\n")
     out = Written(output, json_path)
     if html:
         html_path = output.with_suffix(".html")
         if html_path == output:
             html_path = output.with_name(output.name + ".html")
-        html_path.write_text(render_html(md_text, f"Отчёт о проверке ТЗ — {res.doc.name}"), encoding="utf-8")
+        html_path.write_text(render_html(md_text, f"Отчёт о проверке ТЗ — {res.doc.name}"), encoding="utf-8",
+                             newline="\n")
         out.html = html_path
     return out
